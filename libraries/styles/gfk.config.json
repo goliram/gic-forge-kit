@@ -1,0 +1,111 @@
+{
+  "$schema": "./gfk.config.schema.json",
+  "brand": {
+    "red": "#CC0000",
+    "black": "#000000",
+    "slate": "#64748B"
+  },
+  "palettes": {
+    "red": { "seed": "{brand.red}" },
+    "slate": { "seed": "{brand.slate}" },
+    "gray": {
+      "seed": "#6E6E73",
+      "steps": { "50": "#F5F5F7", "100": "#E8E8ED", "200": "#DCDCE1", "300": "#D2D2D7", "400": "#AEAEB2", "500": "#86868B", "600": "#6E6E73", "900": "#1D1D1F" }
+    },
+    "blue": { "seed": "#0066CC" },
+    "teal": { "seed": "#0E7490" },
+    "green": { "seed": "#1A7F37" },
+    "amber": { "seed": "#9A5B00" },
+    "crimson": { "seed": "#B3261E" },
+    "violet": { "seed": "#7C3AED" }
+  },
+  "themes": {
+    "light": {
+      "default": true,
+      "colorScheme": "light",
+      "surface": {
+        "bg": "{gray.50}",
+        "surface": "#FFFFFF",
+        "raised": "#FFFFFF",
+        "sunken": "{gray.100}",
+        "translucent": "rgba(255, 255, 255, 0.72)",
+        "text": "{gray.900}",
+        "textMuted": "#6E6E73",
+        "textDisabled": "#AEAEB2",
+        "border": "{gray.300}",
+        "borderStrong": "#86868B",
+        "focusRing": "{blue.600}",
+        "overlay": "rgba(0, 0, 0, 0.40)"
+      },
+      "intents": {
+        "primary": { "base": "{blue.600}", "on": "#FFFFFF" },
+        "secondary": { "base": "#1D1D1F", "on": "#FFFFFF" },
+        "success": { "base": "{green.600}", "on": "#FFFFFF" },
+        "warning": { "base": "{amber.600}", "on": "#FFFFFF" },
+        "danger": { "base": "{crimson.600}", "on": "#FFFFFF" },
+        "info": { "base": "{teal.600}", "on": "#FFFFFF" },
+        "neutral": { "base": "#6E6E73", "on": "#FFFFFF" },
+        "accent": { "base": "{brand.red}", "on": "#FFFFFF" },
+        "highlight": { "base": "{violet.600}", "on": "#FFFFFF" }
+      },
+      "glow": false
+    },
+    "dark": {
+      "colorScheme": "dark",
+      "surface": {
+        "bg": "#0E1116",
+        "surface": "#161B22",
+        "raised": "#1C2230",
+        "sunken": "#0A0D12",
+        "translucent": "rgba(22, 27, 34, 0.72)",
+        "text": "#E6EDF3",
+        "textMuted": "#9DA7B3",
+        "textDisabled": "#5B6573",
+        "border": "#2D3542",
+        "borderStrong": "#6E7681",
+        "focusRing": "#4CC9F0",
+        "overlay": "rgba(0, 0, 0, 0.60)"
+      },
+      "intents": {
+        "primary": { "base": "#4D9FFF", "on": "#0E1116" },
+        "secondary": { "base": "#E6EDF3", "on": "#0E1116" },
+        "success": { "base": "#3DDC97", "on": "#0E1116" },
+        "warning": { "base": "#FFC857", "on": "#0E1116" },
+        "danger": { "base": "#FF7B72", "on": "#0E1116" },
+        "info": { "base": "#4CC9F0", "on": "#0E1116" },
+        "neutral": { "base": "#8B949E", "on": "#0E1116" },
+        "accent": { "base": "#FF4D5E", "on": "#0E1116" },
+        "highlight": { "base": "#B98CFF", "on": "#0E1116" }
+      },
+      "glow": true
+    }
+  },
+  "typography": {
+    "fontFamily": "Noto Sans",
+    "fallback": ["system-ui", "-apple-system", "Segoe UI", "Roboto", "Arial", "sans-serif"],
+    "monoFamily": "Noto Sans Mono",
+    "monoFallback": ["ui-monospace", "SFMono-Regular", "Menlo", "Consolas", "monospace"],
+    "weights": { "regular": 400, "medium": 500, "semibold": 600, "bold": 700 },
+    "baseSizePx": 14,
+    "sizes": {
+      "xs": [12, 16], "sm": [13, 18], "base": [14, 20], "md": [16, 24], "lg": [18, 26],
+      "xl": [20, 28], "2xl": [24, 32], "3xl": [30, 38], "4xl": [36, 44]
+    }
+  },
+  "space": { "0": 0, "0-5": 2, "1": 4, "2": 8, "3": 12, "4": 16, "5": 20, "6": 24, "8": 32, "10": 40, "12": 48, "16": 64 },
+  "shape": {
+    "radius": { "none": 0, "sm": 6, "md": 8, "lg": 12, "xl": 18, "full": 9999 },
+    "buttonShape": "rounded"
+  },
+  "density": {
+    "default": "comfortable",
+    "controlHeights": { "sm": 28, "md": 36, "lg": 44 },
+    "compactDelta": -4
+  },
+  "iconSizes": { "xs": 14, "sm": 16, "md": 20, "lg": 24, "xl": 32 },
+  "motion": { "fast": 120, "normal": 200, "slow": 320, "easing": "cubic-bezier(0.25, 0.1, 0.25, 1)" },
+  "effects": { "translucentBlurPx": 20 },
+  "layout": { "navRailWidth": 88, "appBarHeight": 56, "bottomNavHeight": 64, "mobileBreakpoint": "md" },
+  "zIndex": { "dropdown": 1000, "sticky": 1100, "overlay": 1200, "modal": 1300, "popover": 1400, "toast": 1500, "tooltip": 1600 },
+  "breakpoints": { "sm": 576, "md": 768, "lg": 1024, "xl": 1280, "2xl": 1536 }
+}

@@ -1,0 +1,12 @@
+/**
+ * The three public libraries release together with the same version (lockstep).
+ * See docs/02-monorepo-rush.md
+ */
+[
+  {
+    "policyName": "forge-kit",
+    "definitionName": "lockStepVersion",
+    "version": "0.1.0",
+    "nextBump": "minor"
+  }
+]

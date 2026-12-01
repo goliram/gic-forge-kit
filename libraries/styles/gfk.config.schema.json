@@ -1,0 +1,217 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "GIC Forge Kit theme configuration",
+  "description": "Single source for all design tokens. Edit, then run `rushx build` in libraries/styles.",
+  "type": "object",
+  "definitions": {
+    "color": {
+      "type": "string",
+      "description": "Hex (#RRGGBB), rgba(...) or a reference like {brand.red} / {blue.600}"
+    },
+    "surface": {
+      "type": "object",
+      "required": [
+        "bg",
+        "surface",
+        "raised",
+        "text",
+        "textMuted",
+        "textDisabled",
+        "border",
+        "borderStrong",
+        "focusRing",
+        "overlay"
+      ],
+      "additionalProperties": {
+        "$ref": "#/definitions/color"
+      }
+    },
+    "intent": {
+      "type": "object",
+      "required": [
+        "base",
+        "on"
+      ],
+      "properties": {
+        "base": {
+          "$ref": "#/definitions/color"
+        },
+        "on": {
+          "$ref": "#/definitions/color"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "brand",
+    "palettes",
+    "themes",
+    "typography",
+    "space",
+    "shape",
+    "density",
+    "motion"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "brand": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^#[0-9A-Fa-f]{6}$"
+      }
+    },
+    "palettes": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "seed"
+        ],
+        "properties": {
+          "seed": {
+            "$ref": "#/definitions/color"
+          },
+          "steps": {
+            "type": "object",
+            "propertyNames": {
+              "enum": [
+                "50",
+                "100",
+                "200",
+                "300",
+                "400",
+                "500",
+                "600",
+                "700",
+                "800",
+                "900",
+                "950"
+              ]
+            },
+            "additionalProperties": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "themes": {
+      "type": "object",
+      "required": [
+        "light",
+        "dark"
+      ],
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "default": {
+            "type": "boolean"
+          },
+          "extends": {
+            "type": "string"
+          },
+          "colorScheme": {
+            "enum": [
+              "light",
+              "dark"
+            ]
+          },
+          "surface": {
+            "$ref": "#/definitions/surface"
+          },
+          "intents": {
+            "type": "object",
+            "propertyNames": {
+              "enum": [
+                "primary",
+                "secondary",
+                "success",
+                "warning",
+                "danger",
+                "info",
+                "neutral",
+                "accent",
+                "highlight"
+              ]
+            },
+            "additionalProperties": {
+              "$ref": "#/definitions/intent"
+            }
+          },
+          "glow": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "typography": {
+      "type": "object",
+      "required": [
+        "fontFamily",
+        "baseSizePx",
+        "sizes",
+        "weights"
+      ],
+      "properties": {
+        "baseSizePx": {
+          "type": "number",
+          "minimum": 10,
+          "maximum": 20
+        },
+        "sizes": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 2,
+            "maxItems": 2,
+            "description": "[font-size px, line-height px]"
+          }
+        }
+      }
+    },
+    "shape": {
+      "type": "object",
+      "properties": {
+        "buttonShape": {
+          "enum": [
+            "rounded",
+            "pill"
+          ]
+        }
+      }
+    },
+    "layout": {
+      "type": "object",
+      "description": "App layout sizes",
+      "properties": {
+        "navRailWidth": {
+          "type": "number",
+          "minimum": 72,
+          "maximum": 120,
+          "description": "Left navigation rail width in px (icon above label)"
+        },
+        "appBarHeight": {
+          "type": "number"
+        },
+        "bottomNavHeight": {
+          "type": "number"
+        },
+        "mobileBreakpoint": {
+          "enum": [
+            "sm",
+            "md",
+            "lg"
+          ],
+          "description": "Below this breakpoint the rail becomes a bottom bar and tables become cards"
+        }
+      }
+    }
+  }
+}

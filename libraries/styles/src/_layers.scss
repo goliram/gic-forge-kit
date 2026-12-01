@@ -1,0 +1,2 @@
+// Declares the order of every GIC Forge Kit layer. App CSS that is not in a layer always wins.
+@layer gfk.reset, gfk.tokens, gfk.base, gfk.components, gfk.utilities;

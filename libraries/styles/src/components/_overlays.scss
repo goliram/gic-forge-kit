@@ -1,0 +1,125 @@
+@use '../mixins' as m;
+
+@layer gfk.components {
+  // ---- backdrop ----
+  .gfk-backdrop {
+    background-color: var(--gfk-color-overlay);
+    backdrop-filter: blur(2px);
+  }
+
+  @keyframes gfk-dialog-in {
+    from { opacity: 0; transform: translateY(12px) scale(0.98); }
+  }
+
+  @keyframes gfk-drawer-in {
+    from { transform: translateX(100%); }
+  }
+
+  // ---- dialog (works on native <dialog> and on overlay panes) ----
+  .gfk-dialog {
+    display: flex;
+    flex-direction: column;
+    width: min(var(--gfk-dialog-width, 520px), calc(100vw - 2 * var(--gfk-space-4)));
+    max-height: calc(100dvh - 2 * var(--gfk-space-8));
+    padding: 0;
+    border: var(--gfk-border-width) solid var(--gfk-color-border);
+    border-radius: var(--gfk-radius-xl);
+    background-color: var(--gfk-color-surface-raised);
+    color: var(--gfk-color-text);
+    box-shadow: var(--gfk-shadow-xl);
+    overflow: hidden;
+    animation: gfk-dialog-in var(--gfk-duration-normal) var(--gfk-ease-standard);
+
+    &::backdrop { background-color: var(--gfk-color-overlay); backdrop-filter: blur(2px); }
+  }
+
+  .gfk-dialog--sm { --gfk-dialog-width: 400px; }
+  .gfk-dialog--lg { --gfk-dialog-width: 720px; }
+  .gfk-dialog--xl { --gfk-dialog-width: 960px; }
+
+  .gfk-dialog__header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--gfk-space-3);
+    padding: var(--gfk-space-5) var(--gfk-space-6) var(--gfk-space-2);
+  }
+
+  .gfk-dialog__title { font-size: var(--gfk-font-size-lg); line-height: var(--gfk-line-height-lg); font-weight: var(--gfk-font-weight-semibold); }
+  .gfk-dialog__body { padding: var(--gfk-space-2) var(--gfk-space-6) var(--gfk-space-5); overflow: auto; color: var(--gfk-color-text-muted); }
+
+  .gfk-dialog__footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--gfk-space-2);
+    padding: var(--gfk-space-4) var(--gfk-space-6);
+    border-top: var(--gfk-border-width) solid var(--gfk-color-border);
+    background-color: var(--gfk-color-surface);
+  }
+
+  // ---- drawer ----
+  .gfk-drawer {
+    display: flex;
+    flex-direction: column;
+    width: min(var(--gfk-drawer-width, 420px), 100vw);
+    height: 100dvh;
+    background-color: var(--gfk-color-surface-raised);
+    border-inline-start: var(--gfk-border-width) solid var(--gfk-color-border);
+    box-shadow: var(--gfk-shadow-xl);
+    animation: gfk-drawer-in var(--gfk-duration-slow) var(--gfk-ease-standard);
+
+    .gfk-dialog__body { flex: 1; }
+  }
+
+  // ---- menu / popover ----
+  .gfk-menu,
+  .gfk-popover {
+    min-width: 180px;
+    padding: var(--gfk-space-1);
+    border: var(--gfk-border-width) solid var(--gfk-color-border);
+    border-radius: var(--gfk-radius-lg);
+    background-color: var(--gfk-color-surface-translucent);
+    backdrop-filter: saturate(180%) blur(var(--gfk-blur-translucent));
+    box-shadow: var(--gfk-shadow-lg);
+    color: var(--gfk-color-text);
+    animation: gfk-dialog-in var(--gfk-duration-fast) var(--gfk-ease-standard);
+  }
+
+  .gfk-popover { padding: var(--gfk-space-4); min-width: 240px; }
+
+  .gfk-menu__item {
+    display: flex;
+    align-items: center;
+    gap: var(--gfk-space-2);
+    width: 100%;
+    min-height: 32px;
+    padding: var(--gfk-space-1) var(--gfk-space-3);
+    border-radius: var(--gfk-radius-sm);
+    color: inherit;
+    font-size: var(--gfk-font-size-base);
+    text-align: start;
+    text-decoration: none;
+    cursor: pointer;
+
+    .gfk-icon { width: 18px; height: 18px; color: var(--gfk-color-text-muted); }
+
+    &:hover,
+    &:focus-visible,
+    &.cdk-menu-item-active,
+    &[data-active] {
+      outline: none;
+      background-color: var(--gfk-color-primary);
+      color: var(--gfk-color-on-primary);
+      text-decoration: none;
+
+      .gfk-icon { color: inherit; }
+    }
+
+    &[aria-disabled='true'],
+    &:disabled { color: var(--gfk-color-text-disabled); cursor: not-allowed; background: none; }
+  }
+
+  .gfk-menu__item--danger { color: var(--gfk-color-danger-text); }
+  .gfk-menu__separator { height: 1px; margin: var(--gfk-space-1) var(--gfk-space-2); background-color: var(--gfk-color-border); }
+  .gfk-menu__label { padding: var(--gfk-space-1) var(--gfk-space-3); font-size: var(--gfk-font-size-xs); color: var(--gfk-color-text-muted); }
+}

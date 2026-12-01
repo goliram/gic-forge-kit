@@ -1,0 +1,62 @@
+@use '../mixins' as m;
+
+// Small, deliberate set. Layouts belong in app CSS – this is not a utility-first framework.
+$space: (0, 1, 2, 3, 4, 5, 6, 8, 10, 12);
+
+@layer gfk.utilities {
+  @each $s in $space {
+    .gfk-m-#{$s} { margin: var(--gfk-space-#{$s}); }
+    .gfk-mt-#{$s} { margin-block-start: var(--gfk-space-#{$s}); }
+    .gfk-mb-#{$s} { margin-block-end: var(--gfk-space-#{$s}); }
+    .gfk-ms-#{$s} { margin-inline-start: var(--gfk-space-#{$s}); }
+    .gfk-me-#{$s} { margin-inline-end: var(--gfk-space-#{$s}); }
+    .gfk-p-#{$s} { padding: var(--gfk-space-#{$s}); }
+    .gfk-px-#{$s} { padding-inline: var(--gfk-space-#{$s}); }
+    .gfk-py-#{$s} { padding-block: var(--gfk-space-#{$s}); }
+    .gfk-gap-#{$s} { gap: var(--gfk-space-#{$s}); }
+  }
+
+  .gfk-flex { display: flex; }
+  .gfk-inline-flex { display: inline-flex; }
+  .gfk-grid { display: grid; }
+  .gfk-block { display: block; }
+  .gfk-hidden { display: none; }
+  .gfk-flex-col { flex-direction: column; }
+  .gfk-flex-wrap { flex-wrap: wrap; }
+  .gfk-flex-1 { flex: 1 1 0%; min-width: 0; }
+  .gfk-items-center { align-items: center; }
+  .gfk-items-start { align-items: flex-start; }
+  .gfk-items-end { align-items: flex-end; }
+  .gfk-justify-between { justify-content: space-between; }
+  .gfk-justify-center { justify-content: center; }
+  .gfk-justify-end { justify-content: flex-end; }
+  .gfk-w-full { width: 100%; }
+  .gfk-container { width: 100%; max-width: 1200px; margin-inline: auto; padding-inline: var(--gfk-space-6); }
+
+  @each $n in (2, 3, 4) {
+    .gfk-grid-cols-#{$n} { grid-template-columns: repeat(#{$n}, minmax(0, 1fr)); }
+  }
+
+  .gfk-grid-auto { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+
+  @each $s in (xs, sm, base, md, lg, xl, 2xl, 3xl, 4xl) {
+    .gfk-text-#{$s} { font-size: var(--gfk-font-size-#{$s}); line-height: var(--gfk-line-height-#{$s}); }
+  }
+
+  .gfk-text-muted { color: var(--gfk-color-text-muted); }
+  .gfk-text-default { color: var(--gfk-color-text); }
+  .gfk-font-medium { font-weight: var(--gfk-font-weight-medium); }
+  .gfk-font-semibold { font-weight: var(--gfk-font-weight-semibold); }
+  .gfk-font-bold { font-weight: var(--gfk-font-weight-bold); }
+  .gfk-text-center { text-align: center; }
+  .gfk-text-end { text-align: end; }
+  .gfk-truncate { @include m.truncate; }
+  .gfk-tabular-nums { font-variant-numeric: tabular-nums; }
+  .gfk-sr-only { @include m.visually-hidden; }
+
+  .gfk-surface { background-color: var(--gfk-color-surface); }
+  .gfk-rounded { border-radius: var(--gfk-radius-md); }
+  .gfk-rounded-lg { border-radius: var(--gfk-radius-lg); }
+  .gfk-shadow-md { box-shadow: var(--gfk-shadow-md); }
+  .gfk-border { border: var(--gfk-border-width) solid var(--gfk-color-border); }
+}

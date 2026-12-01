@@ -1,0 +1,55 @@
+@use 'sass:map';
+@use '../generated/tokens' as t;
+
+@forward '../generated/tokens';
+
+/// Visible keyboard focus ring. Never remove it.
+@mixin focus-ring($offset: 2px) {
+  outline: 2px solid var(--gfk-color-focus-ring);
+  outline-offset: $offset;
+  box-shadow: var(--gfk-glow-focus, none);
+}
+
+/// Media query from the configured breakpoints: `@include up(md) { … }`
+@mixin up($name) {
+  @media (min-width: map.get(t.$gfk-breakpoints, $name)) {
+    @content;
+  }
+}
+
+@mixin down($name) {
+  @media (max-width: calc(#{map.get(t.$gfk-breakpoints, $name)} - 0.02px)) {
+    @content;
+  }
+}
+
+@mixin truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@mixin visually-hidden {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+/// Local custom properties for one intent, used by buttons, badges, alerts…
+@mixin intent-vars($intent) {
+  --_c: var(--gfk-color-#{$intent});
+  --_c-hover: var(--gfk-color-#{$intent}-hover);
+  --_c-active: var(--gfk-color-#{$intent}-active);
+  --_on: var(--gfk-color-on-#{$intent});
+  --_subtle: var(--gfk-color-#{$intent}-subtle);
+  --_subtle-hover: var(--gfk-color-#{$intent}-subtle-hover);
+  --_border: var(--gfk-color-#{$intent}-border);
+  --_text: var(--gfk-color-#{$intent}-text);
+  --_glow: var(--gfk-glow-#{$intent});
+}

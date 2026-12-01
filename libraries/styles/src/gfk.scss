@@ -1,0 +1,13 @@
+// GIC Forge Kit – full bundle: reset, base, components, utilities.
+// Tokens are a separate file (tokens.css) generated from gfk.config.json; gfk.css imports it first.
+@use 'layers';
+@use 'base/reset';
+@use 'base/base';
+@use 'components/button';
+@use 'components/display';
+@use 'components/forms';
+@use 'components/feedback';
+@use 'components/overlays';
+@use 'components/navigation';
+@use 'components/table';
+@use 'utilities';

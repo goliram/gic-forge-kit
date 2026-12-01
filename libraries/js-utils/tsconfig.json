@@ -1,0 +1,9 @@
+{
+  "extends": "@gic-forge-kit/tsconfig/tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": ".",
+    "outDir": "dist",
+    "types": []
+  },
+  "include": ["src", "test"]
+}

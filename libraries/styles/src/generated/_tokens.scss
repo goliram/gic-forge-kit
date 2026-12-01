@@ -1,0 +1,16 @@
+// GENERATED from gfk.config.json – do not edit.
+$gfk-breakpoints: (
+  'sm': 576px,
+  'md': 768px,
+  'lg': 1024px,
+  'xl': 1280px,
+  '2xl': 1536px,
+) !default;
+$gfk-control-heights: (
+  'sm': 28px,
+  'md': 36px,
+  'lg': 44px,
+) !default;
+$gfk-intents: ('primary', 'secondary', 'success', 'warning', 'danger', 'info', 'neutral', 'accent', 'highlight') !default;
+$gfk-button-shape: 'rounded' !default;
+$gfk-mobile-breakpoint: 'md' !default;
