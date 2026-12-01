@@ -6,7 +6,7 @@ Storybook lives in its **own Bitbucket repository: `gic-forge-kit-docs`**, and i
 
 | Concern | Solution |
 |---|---|
-| Docs must match released code | Docs repo depends on **published** `@gic-forge-kit/*` from Nexus, exact version pinned. What you read is what you install. |
+| Docs must match released code | Docs repo depends on **published** `@gic-forge-kit/*` from JFrog, exact version pinned. What you read is what you install. |
 | Seeing unreleased work | Monorepo `main` publishes a prerelease on every merge (`x.y.z-next.<build>`, dist-tag `next`). Docs repo branch `next` tracks it and deploys to `/next/`. |
 | Writing stories while building a component | `npm run link:local -- ../gic-forge-kit` in the docs repo points the packages at the monorepo's `dist/` folders (pnpm/npm overrides with `file:`); revert with `npm run link:reset`. |
 | Docs per version | Each release is deployed to `/v<version>/`; `/latest/` and `/next/` are symlinks. A toolbar version switcher links between them. |
@@ -24,14 +24,14 @@ gic-forge-kit-docs/
 │   ├── manager.ts         # GIC branding, version switcher
 │   └── theme.ts           # Storybook UI theme built from tokens.json
 ├── src/
-│   ├── getting-started/   # Introduction, Installation (Nexus .npmrc), Theming, CSS-only usage, Icons, Changelog
+│   ├── getting-started/   # Introduction, Installation (JFrog .npmrc), Theming, CSS-only usage, Icons, Changelog
 │   ├── foundations/       # Colors (live from tokens.json + contrast badges), Typography, Spacing, Radius, Shadows, Motion, Icons gallery
 │   ├── components/<category>/<component>/{component.mdx, component.stories.ts}
 │   ├── patterns/<area>/<pattern>/{pattern.mdx, pattern.stories.ts, demo.ts}
 │   └── utilities/         # js-utils module pages (examples from TSDoc)
 ├── server/                # same tiny static server as the starter (see doc 12)
 ├── ecosystem.config.cjs   # pm2
-├── angular.json, package.json, .npmrc (Nexus), Jenkinsfile
+├── angular.json, package.json, .npmrc (JFrog), Jenkinsfile
 └── README.md
 ```
 
@@ -70,4 +70,5 @@ Each pattern has a **play function** driving the whole flow, so patterns double 
   /opt/gfk-docs/site/next   → ../releases/next-…
   ```
   The server serves `/opt/gfk-docs/site` with directory routing; `/` redirects to `/latest/`.
+- Every build is also uploaded to the JFrog generic repo `gfk-docs-local/<version>/storybook-static.tgz`, so any version can be redeployed or restored from there.
 - Jenkins pipeline: see doc 09.

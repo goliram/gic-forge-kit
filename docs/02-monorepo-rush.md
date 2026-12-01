@@ -4,14 +4,14 @@
 Use **Microsoft Rush** with **pnpm**. Full reasoning in [ADR-0001](adr/0001-monorepo-rush.md).
 
 Short version:
-- **Lerna is ruled out by your Nx constraint.** Lerna is maintained by the Nx team, and Lerna 10.x declares `nx` and `@nx/devkit` as hard dependencies. Any Nexus/SonarQube problem you have with Nx comes back with Lerna.
+- **Lerna is ruled out by your Nx constraint.** Lerna is maintained by the Nx team, and Lerna 10.x declares `nx` and `@nx/devkit` as hard dependencies. Any registry/SonarQube problem you have with Nx comes back with Lerna.
 - Rush has no Nx dependency, a single committed lockfile, strict dependency isolation (no phantom deps), built-in change files and lockstep versioning, publishing to any registry, and a local build cache. It is designed for exactly this: a handful of published packages maintained by a team over years.
 - It is a little more config up front than Lerna, but the config is plain JSON with comments and rarely changes after day one.
 
 ## Setup (Phase 0)
 
 ```bash
-npm install -g @microsoft/rush        # through Nexus
+npm install -g @microsoft/rush        # through JFrog
 rush init                             # in the empty repo
 ```
 
@@ -44,19 +44,29 @@ Edit `rush.json`:
 ]
 ```
 
-`common/config/rush/.npmrc` – installs go only through Nexus:
+JFrog repos used (names are examples – use your org's):
+
+| Repo | Type | Purpose |
+|---|---|---|
+| `npm-remote` | npm remote | proxy/cache of npmjs.org |
+| `npm-local` | npm local | our published `@gic-forge-kit/*` packages |
+| `npm-virtual` | npm virtual | `npm-remote` + `npm-local`; **the only URL anybody installs from**; default deployment repo = `npm-local` |
+| `frontend-releases-local` | generic local | app release tarballs (doc 12) |
+| `gfk-docs-local` | generic local | Storybook builds (doc 07) |
+
+`common/config/rush/.npmrc` – installs go only through JFrog:
 ```ini
-registry=https://nexus.<your-org>/repository/npm-group/
+registry=https://<org>.jfrog.io/artifactory/api/npm/npm-virtual/
+//<org>.jfrog.io/artifactory/api/npm/npm-virtual/:_authToken=${JFROG_NPM_TOKEN}
 always-auth=true
-//nexus.<your-org>/repository/npm-group/:_auth=${NEXUS_NPM_AUTH}
 strict-ssl=true
 ```
-`common/config/rush/.npmrc-publish` – publishing to the hosted repo:
+`common/config/rush/.npmrc-publish` – publishing to the local repo:
 ```ini
-@gic-forge-kit:registry=https://nexus.<your-org>/repository/npm-hosted/
-//nexus.<your-org>/repository/npm-hosted/:_auth=${NEXUS_NPM_AUTH}
+@gic-forge-kit:registry=https://<org>.jfrog.io/artifactory/api/npm/npm-local/
+//<org>.jfrog.io/artifactory/api/npm/npm-local/:_authToken=${JFROG_NPM_TOKEN}
 ```
-Never commit tokens; CI injects `NEXUS_NPM_AUTH`.
+Never commit tokens; CI injects `JFROG_NPM_TOKEN`. Developers create a personal identity token in JFrog and put it in their user-level `~/.npmrc` (`jf npm-config` or the "Set Me Up" snippet in the JFrog UI).
 
 `common/config/rush/command-line.json` – phased commands so `test` and `lint` run in dependency order and are cacheable:
 ```jsonc

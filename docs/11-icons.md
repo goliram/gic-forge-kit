@@ -1,7 +1,7 @@
 # 11 – Icons
 
 ## Decision
-- **Default set: Google Material Symbols** as individual SVG files from `@material-symbols/svg-400` (Apache-2.0, free, via Nexus). Styles: `outlined` (default), `rounded`, `sharp`, each with filled variants.
+- **Default set: Google Material Symbols** as individual SVG files from `@material-symbols/svg-400` (Apache-2.0, free, via JFrog). Styles: `outlined` (default), `rounded`, `sharp`, each with filled variants.
 - **Pluggable**: any other SVG set can be registered next to it (e.g. **Clarity icons** from `@cds/core/icon/shapes/*`, MIT, or the app's own SVGs). Several sets can be active at once, addressed by a namespace.
 - Icons are inline `<svg>` with `fill="currentColor"`, so they take the text colour and work in both themes.
 

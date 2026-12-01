@@ -17,7 +17,7 @@ Read `README.md` and `docs/00-plan-and-roadmap.md` first. The docs folder is the
 - Font is Noto Sans; base body size is 14px (`--gfk-font-size-base: 0.875rem`). Do not set `html { font-size }`.
 - Angular: standalone components, `ChangeDetectionStrategy.OnPush`, signal APIs (`input()`, `output()`, `model()`, `computed()`), zoneless-compatible, no `NgModule`s.
 - Every component ships with: unit tests (Vitest), a Storybook story + MDX doc, keyboard support, and passes axe checks.
-- All installs go through the Nexus registry configured in `common/config/rush/.npmrc`.
+- JFrog Artifactory is the only registry: all installs go through the npm virtual repo in `common/config/rush/.npmrc`; libraries publish to the JFrog npm local repo; app tarballs and docs builds go to JFrog generic repos. No Nexus.
 
 ## Commands
 - `rush install` – install deps

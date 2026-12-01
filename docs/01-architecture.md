@@ -7,8 +7,8 @@ gic-forge-kit/
 ├── rush.json                        # project list, Rush + pnpm versions
 ├── common/
 │   ├── config/rush/
-│   │   ├── .npmrc                   # Nexus registry for installs
-│   │   ├── .npmrc-publish           # Nexus hosted repo for publishing
+│   │   ├── .npmrc                   # JFrog npm virtual repo for installs
+│   │   ├── .npmrc-publish           # JFrog npm local repo for publishing
 │   │   ├── command-line.json        # custom commands: test, lint, storybook…
 │   │   ├── version-policies.json    # lockstep policy "forge-kit"
 │   │   ├── build-cache.json         # local build cache
@@ -38,7 +38,7 @@ gic-forge-kit/
 | `gic-forge-kit-docs` | Storybook: foundations, components, patterns (doc 07) | published `@gic-forge-kit/*` (`latest` / `next`) |
 | `gic-forge-kit-starter` | Template app + init script + pm2 hosting (docs 08, 12) | published `@gic-forge-kit/*` |
 
-Docs and starter consume the packages from Nexus exactly like a real app, which catches packaging mistakes.
+Docs and starter consume the packages from JFrog exactly like a real app, which catches packaging mistakes.
 
 ## Dependency graph
 

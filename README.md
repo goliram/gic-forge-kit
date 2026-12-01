@@ -13,7 +13,7 @@ Alongside them:
 - **Docs site** (separate repo `gic-forge-kit-docs`): Storybook with foundations, component docs and **Patterns** (screens built from several components), hosted on a Linux VM with pm2.
 - **Starter template** (separate repo `gic-forge-kit-starter`): Angular app developers clone; `npm run init` asks for name/description and rewrites the project; served as an SPA by pm2.
 
-Design: Noto Sans, 14px base, Apple-style light theme (default), neon eye-comfort dark theme by choice, primary blue, org red `#CC0000` as brand accent, black / slate – **all from one file, `libraries/styles/gfk.config.json`**. Icons: Material Symbols SVG, pluggable (e.g. Clarity). CI: Jenkins. Registry: Nexus. Quality: SonarQube.
+Design: Noto Sans, 14px base, Apple-style light theme (default), neon eye-comfort dark theme by choice, primary blue, org red `#CC0000` as brand accent, black / slate – **all from one file, `libraries/styles/gfk.config.json`**. Icons: Material Symbols SVG, pluggable (e.g. Clarity). CI: Jenkins. Registry: **JFrog Artifactory only** (npm installs, library publishing, app releases, docs builds). Quality: SonarQube.
 
 > Status: **planning**. Nothing is scaffolded yet. Start with [docs/00-plan-and-roadmap.md](docs/00-plan-and-roadmap.md).
 
@@ -23,14 +23,14 @@ Design: Noto Sans, 14px base, Apple-style light theme (default), neon eye-comfor
 |---|---|
 | [00 – Plan & roadmap](docs/00-plan-and-roadmap.md) | Phases, deliverables, definition of done |
 | [01 – Architecture](docs/01-architecture.md) | Repo layout, package boundaries, build pipeline |
-| [02 – Monorepo tooling (Rush)](docs/02-monorepo-rush.md) | Why Rush, setup, daily commands, Nexus config |
+| [02 – Monorepo tooling (Rush)](docs/02-monorepo-rush.md) | Why Rush, setup, daily commands, JFrog registry config |
 | [03 – Design tokens & theming](docs/03-design-tokens-and-theming.md) | Colors, typography (Noto Sans, 14px), spacing, themes, button standards |
 | [04 – @gic-forge-kit/styles](docs/04-library-styles.md) | CSS framework structure and rules |
 | [05 – @gic-forge-kit/js-utils](docs/05-library-js-utils.md) | Utility modules and API rules |
 | [06 – @gic-forge-kit/ngx](docs/06-library-ngx.md) | Angular component standards and component backlog |
 | [07 – Storybook & Patterns](docs/07-storybook-and-patterns.md) | Separate docs repo, versioned hosting, pattern docs |
 | [08 – Starter template & init CLI](docs/08-starter-template-and-cli.md) | Template repo, CLI vs shell script decision |
-| [09 – CI, Nexus, SonarQube, releases](docs/09-ci-nexus-sonar-release.md) | Jenkins pipelines, quality gates, publishing |
+| [09 – CI, JFrog, SonarQube, releases](docs/09-ci-jfrog-sonar-release.md) | Jenkins pipelines, quality gates, publishing |
 | [10 – Conventions](docs/10-conventions.md) | Naming, commits, code style, a11y checklist |
 | [11 – Icons](docs/11-icons.md) | Material Symbols default, pluggable icon sets (Clarity) |
 | [12 – Hosting with pm2](docs/12-hosting-with-pm2.md) | Express SPA server, ecosystem file, VM deploy & rollback |
@@ -53,6 +53,6 @@ Design: Noto Sans, 14px base, Apple-style light theme (default), neon eye-comfor
 | Icons | `@material-symbols/svg-400` 0.49.x; optional `@cds/core` 6.x (Clarity) |
 | Server (starter) | Express 5.3, helmet 8, compression 1.8, http-proxy-middleware 4 |
 | pm2 | already on servers; template ships `ecosystem.config.cjs` |
-| Release artifacts | org JFrog Artifactory |
+| Registry & artifacts | org JFrog Artifactory (npm virtual repo + generic repos) |
 
 TypeScript: use whatever range Angular 22 declares, not simply the latest (TS 7 is out; confirm Angular support before moving).

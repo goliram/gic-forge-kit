@@ -1,15 +1,16 @@
-# 09 – CI, Nexus, SonarQube, releases
+# 09 – CI, JFrog, SonarQube, releases
 
-## Nexus
-- **Install** from the npm **group** repo (proxy of npmjs + hosted). Configured once in `common/config/rush/.npmrc` (monorepo) and `.npmrc` (starter / consumer apps):
+## JFrog Artifactory (the only registry)
+- **Install** from the npm **virtual** repo (`npm-virtual` = npmjs proxy + our local packages). Configured once in `common/config/rush/.npmrc` (monorepo) and `.npmrc` (docs repo, starter, apps):
   ```ini
-  registry=https://nexus.<org>/repository/npm-group/
-  @gic-forge-kit:registry=https://nexus.<org>/repository/npm-group/
+  registry=https://<org>.jfrog.io/artifactory/api/npm/npm-virtual/
+  //<org>.jfrog.io/artifactory/api/npm/npm-virtual/:_authToken=${JFROG_NPM_TOKEN}
   ```
-- **Publish** to the npm **hosted** repo via `common/config/rush/.npmrc-publish`.
-- Auth only through CI secrets (`NEXUS_NPM_AUTH`); developers use a personal token in their user-level `~/.npmrc`.
-- Watch for: Nexus Firewall/IQ quarantining new package versions. Pinning versions in `common-versions.json` and a single lockfile make the set of packages small and predictable, so IQ policy reviews happen once per upgrade, not per developer.
-- Make sure Nexus proxies the platform-specific binary packages used by esbuild, Lightning CSS, Rollup and Sass embedded (`@esbuild/linux-x64` etc.) – these are optionalDependencies and the most common "works on my machine" failure behind Nexus.
+- **Publish** `@gic-forge-kit/*` to the npm **local** repo via `common/config/rush/.npmrc-publish` (doc 02).
+- **Upload** app release tarballs and Storybook builds to **generic** repos with the JFrog CLI (`jf rt upload`).
+- Auth only through Jenkins credentials (`JFROG_NPM_TOKEN`, `jfrog-deploy`); developers use a personal identity token in their user-level `~/.npmrc`.
+- Make sure the remote repo can fetch the platform-specific binary packages used by esbuild, Lightning CSS, Rollup and Sass embedded (`@esbuild/linux-x64` etc.) – these are optionalDependencies and the most common "works on my machine" failure behind a proxy registry.
+- If the org runs **JFrog Xray**, attach the npm repos to a watch so dependencies are scanned; pinning versions in `common-versions.json` and a single lockfile keep the reviewed set small and predictable. Publishing with `--build-name/--build-number` (build info) lets Xray trace each release.
 
 ## SonarQube
 - One Sonar project per library (`gic-forge-kit-styles`, `-js-utils`, `-ngx`) **or** one project with modules – recommend **one per library** so quality gates and ownership are clearer.
@@ -25,13 +26,13 @@
   sonar.eslint.reportPaths=reports/eslint.json
   ```
 - Quality gate: no new bugs/vulnerabilities, coverage on new code ≥ 85% (ngx) / 90% (js-utils), duplication < 3%.
-- SonarQube scans **our** code; Nexus IQ scans **dependencies**. Keeping `styles` and `js-utils` dependency-free keeps IQ findings concentrated in dev tooling.
+- SonarQube scans **our** code; Xray (or the org's dependency scanner) scans **dependencies**. Keeping `styles` and `js-utils` dependency-free keeps IQ findings concentrated in dev tooling.
 
 ## Jenkins
 
 Three repos, three `Jenkinsfile`s, all **Multibranch Pipeline** jobs with the Bitbucket Branch Source plugin (PRs are built automatically).
 
-Jenkins prerequisites: NodeJS 24 tool (or a `node:24` Docker agent), SonarQube Scanner tool + `SonarQube` server configured, credentials `nexus-npm-auth` (secret text), `jfrog-deploy` (Artifactory user/token) and `deploy-ssh` (SSH key for VMs), plugins: Pipeline, Bitbucket Branch Source, SonarQube Scanner, SSH Agent, JFrog (or the `jf` CLI on the agent).
+Jenkins prerequisites: NodeJS 24 tool (or a `node:24` Docker agent), SonarQube Scanner tool + `SonarQube` server configured, credentials `jfrog-npm-token` (secret text, npm install/publish), `jfrog-deploy` (Artifactory user/token for generic uploads) and `deploy-ssh` (SSH key for VMs), plugins: Pipeline, Bitbucket Branch Source, SonarQube Scanner, SSH Agent, JFrog (or the `jf` CLI on the agent).
 
 ### 1. Monorepo `gic-forge-kit/Jenkinsfile`
 
@@ -48,7 +49,7 @@ pipeline {
   stages {
     stage('Install') {
       steps {
-        withCredentials([string(credentialsId: 'nexus-npm-auth', variable: 'NEXUS_NPM_AUTH')]) {
+        withCredentials([string(credentialsId: 'jfrog-npm-token', variable: 'JFROG_NPM_TOKEN')]) {
           sh "$RUSH install --max-install-attempts 3"
         }
       }
@@ -74,7 +75,7 @@ pipeline {
     stage('Publish next') {
       when { allOf { branch 'main'; not { expression { params.RELEASE } } } }
       steps {
-        withCredentials([string(credentialsId: 'nexus-npm-auth', variable: 'NEXUS_NPM_AUTH')]) {
+        withCredentials([string(credentialsId: 'jfrog-npm-token', variable: 'JFROG_NPM_TOKEN')]) {
           sh "$RUSH publish --publish --include-all --prerelease-name next.${env.BUILD_NUMBER} --tag next"
         }
       }
@@ -82,8 +83,8 @@ pipeline {
     stage('Release') {
       when { allOf { branch 'main'; expression { params.RELEASE } } }
       steps {
-        input message: 'Publish a new release of @gic-forge-kit/* to Nexus?'
-        withCredentials([string(credentialsId: 'nexus-npm-auth', variable: 'NEXUS_NPM_AUTH')]) {
+        input message: 'Publish a new release of @gic-forge-kit/* to JFrog?'
+        withCredentials([string(credentialsId: 'jfrog-npm-token', variable: 'JFROG_NPM_TOKEN')]) {
           sh "$RUSH version --bump"
           sh "$RUSH publish --apply --publish --include-all"
           sh 'git push origin HEAD:main --follow-tags'
@@ -100,10 +101,11 @@ pipeline {
 (Confirm the exact `rush publish` prerelease flags against the Rush version pinned in `rush.json` during Phase 0.)
 
 ### 2. Docs repo `gic-forge-kit-docs/Jenkinsfile`
-Stages: Install (Nexus) → Storybook tests (`test-storybook`, a11y + play functions) → `build-storybook` → Deploy:
+Stages: Install (JFrog) → Storybook tests (`test-storybook`, a11y + play functions) → `build-storybook` → Deploy:
 - branch `next` → deploy as `next-<date>.<build>` and move the `next` symlink;
 - tag `v*` (created when the docs repo bumps to a new release) → deploy as `<version>`, add `v<version>` symlink, move `latest`;
-- deploy = `sshagent(['deploy-ssh'])` + `rsync -az storybook-static/ deploy@docs-vm:/opt/gfk-docs/releases/<ver>/` + symlink swap + `pm2 reload gfk-docs`.
+- upload = `jf rt upload storybook-static.tgz gfk-docs-local/<ver>/`;
+- deploy = `sshagent(['deploy-ssh'])`, on the VM download `<ver>` from `gfk-docs-local`, extract to `/opt/gfk-docs/releases/<ver>/`, symlink swap, `pm2 reload gfk-docs`.
 
 ### 3. Starter / app `Jenkinsfile` (copied into every new project)
 Stages: Install → Lint → Test (lcov) → SonarQube + quality gate → Build → `npm run package` → **Upload to JFrog Artifactory** →
@@ -131,15 +133,15 @@ stage('Upload to Artifactory') {
 ## Where artifacts go
 | Artifact | Repository |
 |---|---|
-| npm dependencies (install) | Nexus npm group |
-| `@gic-forge-kit/*` library packages | Nexus npm hosted (to confirm: move to JFrog npm if the org prefers) |
+| npm dependencies (install) | JFrog `npm-virtual` |
+| `@gic-forge-kit/*` library packages (+ `next` prereleases, `create-app`) | JFrog `npm-local` |
 | App release tarballs (starter-based apps) | **JFrog Artifactory** generic repo |
-| Storybook docs builds | Deployed directly to the docs VM (optionally also archived in JFrog) |
+| Storybook docs builds | JFrog `gfk-docs-local` → deployed to the docs VM |
 
 ## Release flow
 1. Every PR touching a published package runs `rush change` → change file in `common/changes/` (major/minor/patch + description).
 2. Release (manual pipeline): `rush version --bump` consumes change files, bumps the lockstep version, writes `CHANGELOG.md` per package, tags `@gic-forge-kit/ngx_v1.2.0`.
-3. `rush publish` publishes the three packages to Nexus hosted.
+3. `rush publish` publishes the three packages to the JFrog npm local repo.
 4. Docs site redeploys; starter-template bump PR is opened.
 
 ## Versioning policy

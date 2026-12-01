@@ -4,7 +4,7 @@
 - Date: 2026-12-01
 
 ## Context
-Three published libraries plus a docs app and a playground in one repo. The org cannot use Nx because of Nexus and SonarQube issues. Candidates: Lerna, Rush, pnpm workspaces + Changesets.
+Three published libraries plus a docs app and a playground in one repo. The org cannot use Nx because of registry (Nexus) and SonarQube issues. Candidates: Lerna, Rush, pnpm workspaces + Changesets.
 
 ## Findings
 - `lerna@10.1.3` depends on `nx >=23.1.0 <25` and `@nx/devkit`. Lerna therefore brings Nx into the dependency tree; the original constraint applies to it too.

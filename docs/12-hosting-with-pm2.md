@@ -32,7 +32,7 @@ pm2 is **already installed and managed on the servers**, and TLS/routing is hand
 7. **Optional API proxy** (`http-proxy-middleware`): `/api/*` → `API_PROXY_TARGET`, only enabled when the env var is set.
 8. Graceful shutdown on `SIGINT`/`SIGTERM` so `pm2 reload` is zero-downtime.
 
-Dependencies (in `server/package.json`, from Nexus): `express` 5.x, `compression`, `helmet`, `http-proxy-middleware` – all MIT.
+Dependencies (in `server/package.json`, from JFrog): `express` 5.x, `compression`, `helmet`, `http-proxy-middleware` – all MIT.
 
 ## `ecosystem.config.cjs`
 
@@ -82,7 +82,7 @@ Secrets do **not** go in this file; put them in the VM's environment or a file o
 ```
 Deploy steps:
 1. Download `<name>-<version>.tgz` from the org **JFrog Artifactory** generic repo (uploaded by the build stage).
-2. Extract into `releases/<version>/`, `npm ci --omit=dev` in `server/` (through Nexus).
+2. Extract into `releases/<version>/`, `npm ci --omit=dev` in `server/` (through the JFrog npm virtual repo).
 3. Switch `current` symlink.
 4. `pm2 startOrReload /opt/apps/<name>/current/ecosystem.config.cjs --env production --update-env`
 5. `pm2 save`

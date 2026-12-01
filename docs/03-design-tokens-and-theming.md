@@ -163,7 +163,7 @@ Brand tokens are also exposed for brand moments: `--gfk-brand-red`, `--gfk-brand
 
 ## Typography
 
-**Font: Noto Sans**, self-hosted by default via `@fontsource/noto-sans` (comes through Nexus, works where Google Fonts is blocked); `@gic-forge-kit/styles/fonts-google-cdn.css` is the opt-in CDN alternative.
+**Font: Noto Sans**, self-hosted by default via `@fontsource/noto-sans` (comes through JFrog, works where Google Fonts is blocked); `@gic-forge-kit/styles/fonts-google-cdn.css` is the opt-in CDN alternative.
 
 **Base size 14px** → `--gfk-font-size-base: 0.875rem`, applied on `body`. We do **not** set `html { font-size }`, so the user's browser font setting and zoom keep working and third-party `rem` values are not shrunk.
 

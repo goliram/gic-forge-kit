@@ -17,7 +17,7 @@
 
 ```
 gic-forge-kit-starter/
-├── .npmrc                     # Nexus registry, @gic-forge-kit scope
+├── .npmrc                     # JFrog npm virtual repo (only registry)
 ├── .nvmrc                     # 24
 ├── angular.json               # project name: __PROJECT_NAME__
 ├── package.json               # name/description placeholders, "init" script
@@ -91,7 +91,7 @@ What `init.mjs` does, in order:
 3. Replace placeholders in the files listed in `init.config.json`; JSON files edited as objects, others as text.
 4. Update `angular.json` project key and `prefix`; update ESLint selector prefix rule; set the pm2 app name, port, base path and instances in `ecosystem.config.cjs`.
 5. Optionally `rm -rf .git && git init && git add -A && git commit -m "chore: initialise from gic-forge-kit-starter vX.Y.Z"`, set `origin`.
-6. Optionally run `npm install` (through Nexus `.npmrc`).
+6. Optionally run `npm install` (through the JFrog `.npmrc`).
 7. Delete `scripts/init.mjs`, `init.config.json`, and the `init` npm script; print next steps.
 8. Write `.gfk-starter.json` with the template version used (helps future upgrade tooling).
 
@@ -109,7 +109,7 @@ What `init.mjs` does, in order:
 
 ## Step 3 (later) – `npm create @gic-forge-kit/app`
 
-Publish `@gic-forge-kit/create-app` to Nexus (it can live in the Rush monorepo under `tools/create-app`):
+Publish `@gic-forge-kit/create-app` to the JFrog npm local repo (it can live in the Rush monorepo under `tools/create-app`):
 ```bash
 npm create @gic-forge-kit/app@latest trade-portal -- --title "Trade Portal" --description "…"
 ```
