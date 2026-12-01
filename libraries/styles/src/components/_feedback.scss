@@ -113,3 +113,14 @@
     animation: gfk-toast-in var(--gfk-duration-fast) var(--gfk-ease-standard);
   }
 }
+
+@layer gfk.components {
+  // Mobile: toasts span the width and sit above the bottom tab bar.
+  @include m.down(m.$gfk-mobile-breakpoint) {
+    .gfk-toast-region {
+      inset-inline: var(--gfk-space-3);
+      inset-block-end: calc(var(--gfk-bottom-nav-height) + var(--gfk-space-3) + env(safe-area-inset-bottom));
+      width: auto;
+    }
+  }
+}

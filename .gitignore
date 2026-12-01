@@ -121,3 +121,11 @@ dist-storybook/
 # Heft temporary files
 .cache/
 .heft/
+
+# Build output
+dist/
+coverage/
+out-tsc/
+.angular/
+storybook-static/
+libraries/styles/src/generated/

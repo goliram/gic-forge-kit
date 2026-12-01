@@ -123,3 +123,47 @@
   .gfk-menu__separator { height: 1px; margin: var(--gfk-space-1) var(--gfk-space-2); background-color: var(--gfk-color-border); }
   .gfk-menu__label { padding: var(--gfk-space-1) var(--gfk-space-3); font-size: var(--gfk-font-size-xs); color: var(--gfk-color-text-muted); }
 }
+
+@layer gfk.components {
+  // CDK dialog container fills the panel; dialog content components lay out as a column.
+  .gfk-dialog > .cdk-dialog-container {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    outline: none;
+  }
+
+  .gfk-dialog > .cdk-dialog-container > * {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+  }
+
+  @keyframes gfk-sheet-in {
+    from { transform: translateY(100%); }
+  }
+
+  // Mobile: dialogs become bottom sheets (thumb reach, full width).
+  @include m.down(m.$gfk-mobile-breakpoint) {
+    .cdk-global-overlay-wrapper:has(> .gfk-dialog) {
+      align-items: flex-end !important;
+      justify-content: stretch !important;
+    }
+
+    .gfk-dialog {
+      width: 100vw;
+      max-height: 92dvh;
+      border-radius: var(--gfk-radius-xl) var(--gfk-radius-xl) 0 0;
+      animation: gfk-sheet-in var(--gfk-duration-slow) var(--gfk-ease-standard);
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    .gfk-dialog__footer {
+      flex-direction: column-reverse;
+
+      > .gfk-btn { width: 100%; }
+    }
+  }
+}

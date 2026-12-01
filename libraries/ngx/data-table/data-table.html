@@ -1,0 +1,304 @@
+@let labels = l();
+@if (title() || subtitle() || searchable() || tableActions() || columnToggle() || exportable() || refreshable()) {
+  <div class="gfk-data-table__toolbar">
+    <div class="gfk-data-table__heading">
+      @if (title()) {
+        <h2 class="gfk-data-table__title">{{ title() }}</h2>
+      }
+      @if (subtitle()) {
+        <p class="gfk-data-table__subtitle">{{ subtitle() }}</p>
+      }
+    </div>
+    <div class="gfk-data-table__tools">
+      <ng-content select="[gfkTableActions]" />
+      @if (refreshable()) {
+        <button type="button" class="gfk-btn gfk-btn--ghost gfk-btn--neutral gfk-btn--md gfk-btn--icon-only" [attr.aria-label]="labels.refresh" [gfkTooltip]="labels.refresh" (click)="refresh.emit()">
+          <gfk-icon name="gfk:refresh" size="sm" />
+        </button>
+      }
+      @if (columnToggle() && hideableColumns().length > 1) {
+        <button type="button" class="gfk-btn gfk-btn--ghost gfk-btn--neutral gfk-btn--md gfk-btn--icon-only" [attr.aria-label]="labels.columns" [gfkTooltip]="labels.columns" [gfkMenuTriggerFor]="columnMenu">
+          <gfk-icon name="gfk:columns" size="sm" />
+        </button>
+        <ng-template #columnMenu>
+          <div gfkMenu>
+            @for (col of hideableColumns(); track col.key) {
+              <button type="button" gfkMenuItemCheckbox [checked]="!isHidden(col.key)" (triggered)="toggleColumn(col.key)">
+                <gfk-icon [name]="isHidden(col.key) ? 'gfk:close' : 'gfk:check'" size="sm" [style.visibility]="isHidden(col.key) ? 'hidden' : 'visible'" />
+                {{ col.header }}
+              </button>
+            }
+          </div>
+        </ng-template>
+      }
+      @if (exportable()) {
+        <button type="button" class="gfk-btn gfk-btn--ghost gfk-btn--neutral gfk-btn--md gfk-btn--icon-only" [attr.aria-label]="labels.export" [gfkTooltip]="labels.export" (click)="exportCsv()">
+          <gfk-icon name="gfk:download" size="sm" />
+        </button>
+      }
+      @if (searchable()) {
+        <div class="gfk-input-group gfk-input-group--has-prefix gfk-data-table__search" role="search">
+          <span class="gfk-input-group__prefix"><gfk-icon name="gfk:search" size="sm" /></span>
+          <input
+            type="search"
+            class="gfk-input"
+            [attr.aria-label]="searchPlaceholder() ?? labels.search"
+            [placeholder]="searchPlaceholder() ?? labels.search"
+            [value]="searchText()"
+            (input)="onSearchInput($any($event.target).value)"
+            (keydown.escape)="clearSearchAndFilters()"
+          />
+        </div>
+      }
+    </div>
+  </div>
+}
+
+@if (selectable() === 'multiple' && selection().length > 0) {
+  <div class="gfk-data-table__selection-bar" role="status">
+    <span>{{ labels.selected(selection().length) }}</span>
+    <ng-content select="[gfkBulkActions]" />
+    <button type="button" class="gfk-btn gfk-btn--link gfk-btn--primary gfk-btn--sm gfk-ms-auto" (click)="clearSelection()">{{ labels.clearSelection }}</button>
+  </div>
+}
+
+@if (loading() && rows().length > 0) {
+  <div class="gfk-data-table__loading-bar" role="progressbar" [attr.aria-label]="labels.loading"></div>
+}
+
+@if (cardView()) {
+  <!-- Mobile: one card per row -->
+  @if (loading() && rows().length === 0) {
+    <ul class="gfk-data-cards" role="list" [attr.aria-label]="labels.loading">
+      @for (i of skeletonRows(); track i) {
+        <li class="gfk-data-card"><span class="gfk-skeleton" style="width: 60%"></span><span class="gfk-skeleton"></span><span class="gfk-skeleton" style="width: 80%"></span></li>
+      }
+    </ul>
+  } @else if (rows().length > 0) {
+    <ul class="gfk-data-cards" role="list" [attr.aria-label]="title() ?? caption() ?? null">
+      @for (row of rows(); track key(row); let i = $index) {
+        <li
+          class="gfk-data-card"
+          [class.is-clickable]="rowClickable()"
+          [class.is-selected]="isSelected(row)"
+          [attr.tabindex]="rowClickable() ? 0 : null"
+          (click)="onRowActivate(row, $event)"
+          (keydown.enter)="onRowActivate(row, $event)"
+        >
+          @if (cardDef(); as def) {
+            <ng-container [ngTemplateOutlet]="def.template" [ngTemplateOutletContext]="{ $implicit: row, index: i, selected: isSelected(row) }" />
+          } @else {
+            <div class="gfk-data-card__header">
+              @if (selectable() !== 'none') {
+                <input
+                  [type]="selectable() === 'single' ? 'radio' : 'checkbox'"
+                  [class]="selectable() === 'single' ? 'gfk-radio__input' : 'gfk-checkbox__input'"
+                  [checked]="isSelected(row)"
+                  [attr.aria-label]="labels.selectRow"
+                  (change)="toggleRow(row)"
+                />
+              }
+              <div class="gfk-data-card__title">
+                @if (cardTitleColumn(); as col) {
+                  <ng-container [ngTemplateOutlet]="cell" [ngTemplateOutletContext]="{ row, col, i }" />
+                }
+                @if (cardSubtitleColumn(); as col) {
+                  <div class="gfk-text-muted gfk-text-sm"><ng-container [ngTemplateOutlet]="cell" [ngTemplateOutletContext]="{ row, col, i }" /></div>
+                }
+              </div>
+            </div>
+            @if (cardFieldColumns().length) {
+              <dl class="gfk-data-card__fields">
+                @for (col of cardFieldColumns(); track col.key) {
+                  <dt>{{ col.header }}</dt>
+                  <dd><ng-container [ngTemplateOutlet]="cell" [ngTemplateOutletContext]="{ row, col, i }" /></dd>
+                }
+              </dl>
+            }
+            @if (rowActionsDef(); as def) {
+              <div class="gfk-data-card__actions">
+                <ng-container [ngTemplateOutlet]="def.template" [ngTemplateOutletContext]="{ $implicit: row, index: i, selected: isSelected(row) }" />
+              </div>
+            }
+          }
+        </li>
+      }
+    </ul>
+  }
+} @else {
+  <!-- Desktop / tablet: table -->
+  <div class="gfk-table-wrap" [style.max-height]="maxHeight()">
+    <table class="gfk-table" [class.gfk-table--striped]="striped()" [class.gfk-table--compact]="density() === 'compact'">
+      @if (title() || caption()) {
+        <caption class="gfk-sr-only">{{ caption() ?? title() }}</caption>
+      }
+      <thead>
+        <tr>
+          @if (selectable() === 'multiple') {
+            <th scope="col" class="gfk-table__checkbox">
+              <input
+                type="checkbox"
+                class="gfk-checkbox__input"
+                [checked]="allOnPageSelected()"
+                [indeterminate]="someOnPageSelected()"
+                [attr.aria-label]="labels.selectAll"
+                (change)="toggleAllOnPage()"
+              />
+            </th>
+          } @else if (selectable() === 'single') {
+            <th scope="col" class="gfk-table__checkbox"><span class="gfk-sr-only">{{ labels.selectRow }}</span></th>
+          }
+          @for (col of visibleColumns(); track col.key) {
+            <th
+              scope="col"
+              [attr.aria-sort]="ariaSort(col)"
+              [style.width]="col.width"
+              [style.min-width]="col.minWidth"
+              [class.gfk-table__num]="col.align === 'end'"
+              [class.gfk-text-center]="col.align === 'center'"
+              [class.gfk-table__sticky-start]="col.sticky"
+            >
+              @if (headerTemplates().get(col.key); as tpl) {
+                <ng-container [ngTemplateOutlet]="tpl" [ngTemplateOutletContext]="{ $implicit: col }" />
+              } @else if (isSortable(col)) {
+                <button type="button" class="gfk-table__sort" (click)="toggleSort(col)">
+                  {{ col.header }}
+                  <gfk-icon class="gfk-table__sort-icon" size="xs" [name]="sort()?.key === col.key ? 'gfk:sort-asc' : 'gfk:sort'" />
+                </button>
+              } @else {
+                {{ col.header }}
+              }
+            </th>
+          }
+          @if (rowActionsDef()) {
+            <th scope="col" class="gfk-table__actions"><span class="gfk-sr-only">{{ labels.actions }}</span></th>
+          }
+        </tr>
+        @if (filterable()) {
+          <tr class="gfk-table__filter-row">
+            @if (selectable() !== 'none') {
+              <th></th>
+            }
+            @for (col of visibleColumns(); track col.key) {
+              <th [class.gfk-table__sticky-start]="col.sticky">
+                @if (col.filter === 'select') {
+                  <span class="gfk-select">
+                    <select class="gfk-input gfk-input--sm" [attr.aria-label]="labels.filterPlaceholder + ' ' + col.header" [value]="filterValue(col.key)" (change)="setFilter(col.key, $any($event.target).value)">
+                      <option value="">{{ labels.filterAll }}</option>
+                      @for (o of filterOptions().get(col.key) ?? []; track o.value) {
+                        <option [value]="o.value" [selected]="o.value === filterValue(col.key)">{{ o.label }}</option>
+                      }
+                    </select>
+                  </span>
+                } @else if (col.filter !== 'none') {
+                  <input
+                    type="text"
+                    class="gfk-input gfk-input--sm"
+                    [attr.aria-label]="labels.filterPlaceholder + ' ' + col.header"
+                    [placeholder]="labels.filterPlaceholder"
+                    [value]="filterValue(col.key)"
+                    (input)="setFilter(col.key, $any($event.target).value)"
+                  />
+                }
+              </th>
+            }
+            @if (rowActionsDef()) {
+              <th></th>
+            }
+          </tr>
+        }
+      </thead>
+      <tbody>
+        @if (loading() && rows().length === 0) {
+          @for (i of skeletonRows(); track i) {
+            <tr aria-hidden="true">
+              @if (selectable() !== 'none') {
+                <td></td>
+              }
+              @for (col of visibleColumns(); track col.key) {
+                <td><span class="gfk-skeleton" style="width: 70%"></span></td>
+              }
+              @if (rowActionsDef()) {
+                <td></td>
+              }
+            </tr>
+          }
+        }
+        @for (row of rows(); track key(row); let i = $index) {
+          <tr
+            [attr.aria-selected]="selectable() !== 'none' ? isSelected(row) : null"
+            [class.is-clickable]="rowClickable()"
+            [attr.tabindex]="rowClickable() ? 0 : null"
+            (click)="onRowActivate(row, $event)"
+            (keydown.enter)="onRowActivate(row, $event)"
+          >
+            @if (selectable() !== 'none') {
+              <td class="gfk-table__checkbox">
+                <input
+                  [type]="selectable() === 'single' ? 'radio' : 'checkbox'"
+                  [class]="selectable() === 'single' ? 'gfk-radio__input' : 'gfk-checkbox__input'"
+                  [checked]="isSelected(row)"
+                  [attr.aria-label]="labels.selectRow"
+                  (change)="toggleRow(row)"
+                />
+              </td>
+            }
+            @for (col of visibleColumns(); track col.key) {
+              <td [class]="cellClass(row, col)">
+                <ng-container [ngTemplateOutlet]="cell" [ngTemplateOutletContext]="{ row, col, i }" />
+              </td>
+            }
+            @if (rowActionsDef(); as def) {
+              <td class="gfk-table__actions">
+                <ng-container [ngTemplateOutlet]="def.template" [ngTemplateOutletContext]="{ $implicit: row, index: i, selected: isSelected(row) }" />
+              </td>
+            }
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}
+
+@if (!loading() && rows().length === 0) {
+  <div class="gfk-data-table__state">
+    @if (emptyDef(); as def) {
+      <ng-container [ngTemplateOutlet]="def.template" [ngTemplateOutletContext]="{ searching: isFiltered() }" />
+    } @else {
+      <div class="gfk-empty-state">
+        <gfk-icon [name]="isFiltered() ? 'gfk:search' : 'gfk:inbox'" />
+        <div class="gfk-empty-state__title">{{ isFiltered() ? labels.noResultsTitle : labels.emptyTitle }}</div>
+        <p>{{ isFiltered() ? labels.noResultsDescription : labels.emptyDescription }}</p>
+        @if (isFiltered()) {
+          <div class="gfk-empty-state__actions">
+            <button type="button" class="gfk-btn gfk-btn--outline gfk-btn--neutral gfk-btn--md" (click)="clearSearchAndFilters()">{{ labels.clearSearch }}</button>
+          </div>
+        }
+      </div>
+    }
+  </div>
+}
+
+@if (paginated() && totalRows() > 0) {
+  <div class="gfk-data-table__footer">
+    <gfk-pagination
+      class="gfk-w-full"
+      [length]="totalRows()"
+      [pageIndex]="pageIndex()"
+      [pageSize]="pageSize()"
+      [pageSizeOptions]="pageSizeOptions()"
+      [showFirstLast]="!cardView()"
+      (page)="onPage($event)"
+    />
+  </div>
+}
+
+<ng-template #cell let-row="row" let-col="col" let-i="i">
+  @if (templateFor(col.key); as tpl) {
+    <ng-container [ngTemplateOutlet]="tpl" [ngTemplateOutletContext]="cellContext(row, col, i)" />
+  } @else if (badgeIntent(row, col); as intent) {
+    <span class="gfk-badge gfk-badge--dot" [class]="'gfk-badge--' + intent">{{ text(row, col) }}</span>
+  } @else {
+    {{ text(row, col) }}
+  }
+</ng-template>

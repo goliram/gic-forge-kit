@@ -1,0 +1,20 @@
+{
+  "extends": "@gic-forge-kit/tsconfig/tsconfig.base.json",
+  "compileOnSave": false,
+  "compilerOptions": {
+    "experimentalDecorators": true,
+    "importHelpers": true,
+    "noPropertyAccessFromIndexSignature": false,
+    "paths": {
+      "@gic-forge-kit/ngx": ["./src/public-api.ts"],
+      "@gic-forge-kit/ngx/*": ["./*/public-api.ts"]
+    }
+  },
+  "angularCompilerOptions": {
+    "enableI18nLegacyMessageIdFormat": false,
+    "strictInjectionParameters": true,
+    "strictInputAccessModifiers": true,
+    "strictTemplates": true,
+    "strictStandalone": true
+  }
+}
