@@ -103,9 +103,9 @@ What `init.mjs` does, in order:
 | `npm run build` | production build → `dist/<name>/browser` |
 | `npm test` / `npm run lint` | Vitest / ESLint + Stylelint |
 | `npm run serve:prod` | build + `node server/server.mjs` – the exact production server, no pm2 needed |
-| `npm run pm2:start` | `pm2 start ecosystem.config.cjs` (needs pm2 installed globally) |
+| `npm run pm2:start` | `pm2 start ecosystem.config.cjs` (uses the pm2 already on the machine) |
 | `npm run pm2:logs` / `pm2:stop` | convenience wrappers |
-| `npm run package` | creates `release/<name>-<version>.tgz` (dist + server + ecosystem) for Jenkins |
+| `npm run package` | creates `release/<name>-<version>.tgz` (dist + server + ecosystem); Jenkins uploads it to JFrog Artifactory |
 
 ## Step 3 (later) – `npm create @gic-forge-kit/app`
 

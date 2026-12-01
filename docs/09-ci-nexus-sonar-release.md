@@ -31,7 +31,7 @@
 
 Three repos, three `Jenkinsfile`s, all **Multibranch Pipeline** jobs with the Bitbucket Branch Source plugin (PRs are built automatically).
 
-Jenkins prerequisites: NodeJS 24 tool (or a `node:24` Docker agent), SonarQube Scanner tool + `SonarQube` server configured, credentials `nexus-npm-auth` (secret text) and `deploy-ssh` (SSH key for VMs), plugins: Pipeline, Bitbucket Branch Source, SonarQube Scanner, SSH Agent.
+Jenkins prerequisites: NodeJS 24 tool (or a `node:24` Docker agent), SonarQube Scanner tool + `SonarQube` server configured, credentials `nexus-npm-auth` (secret text), `jfrog-deploy` (Artifactory user/token) and `deploy-ssh` (SSH key for VMs), plugins: Pipeline, Bitbucket Branch Source, SonarQube Scanner, SSH Agent, JFrog (or the `jf` CLI on the agent).
 
 ### 1. Monorepo `gic-forge-kit/Jenkinsfile`
 
@@ -106,10 +106,35 @@ Stages: Install (Nexus) → Storybook tests (`test-storybook`, a11y + play funct
 - deploy = `sshagent(['deploy-ssh'])` + `rsync -az storybook-static/ deploy@docs-vm:/opt/gfk-docs/releases/<ver>/` + symlink swap + `pm2 reload gfk-docs`.
 
 ### 3. Starter / app `Jenkinsfile` (copied into every new project)
-Stages: Install → Lint → Test (lcov) → SonarQube + quality gate → Build → `npm run package` (tgz artifact, archived; optionally uploaded to a Nexus raw repo) →
+Stages: Install → Lint → Test (lcov) → SonarQube + quality gate → Build → `npm run package` → **Upload to JFrog Artifactory** →
 - **Deploy DEV** automatically on `develop`/`main`,
 - **Deploy UAT** and **Deploy PROD** behind `input` approval steps,
 each running the steps in doc 12 over `sshagent` and finishing with a `/health` smoke test; on failure the stage rolls the symlink back and reloads pm2.
+
+Upload stage (JFrog CLI; the plain `curl -T` REST upload works too):
+```groovy
+stage('Upload to Artifactory') {
+  when { anyOf { branch 'main'; branch 'develop'; buildingTag() } }
+  steps {
+    withCredentials([usernamePassword(credentialsId: 'jfrog-deploy', usernameVariable: 'JF_USER', passwordVariable: 'JF_PASSWORD')]) {
+      sh '''
+        jf rt upload "release/*.tgz" "${JFROG_REPO}/${APP_NAME}/${APP_VERSION}/" \
+          --url "${JFROG_URL}" --user "$JF_USER" --password "$JF_PASSWORD" \
+          --build-name "${APP_NAME}" --build-number "${BUILD_NUMBER}"
+      '''
+    }
+  }
+}
+```
+`JFROG_URL`, `JFROG_REPO` (a generic repo, e.g. `frontend-releases-local`) and `APP_NAME` are set in the Jenkinsfile `environment` block; the deploy stages download the same file by version, so what was tested is what is deployed.
+
+## Where artifacts go
+| Artifact | Repository |
+|---|---|
+| npm dependencies (install) | Nexus npm group |
+| `@gic-forge-kit/*` library packages | Nexus npm hosted (to confirm: move to JFrog npm if the org prefers) |
+| App release tarballs (starter-based apps) | **JFrog Artifactory** generic repo |
+| Storybook docs builds | Deployed directly to the docs VM (optionally also archived in JFrog) |
 
 ## Release flow
 1. Every PR touching a published package runs `rush change` → change file in `common/changes/` (major/minor/patch + description).

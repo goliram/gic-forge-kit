@@ -12,7 +12,8 @@ Read `README.md` and `docs/00-plan-and-roadmap.md` first. The docs folder is the
 - Uses `@angular/cdk` and `@angular/aria` for behaviour; consumers never import them directly.
 - Icons go through `GfkIconRegistry`; components use `gfk:*` aliases, never a set's icon name directly.
 - Storybook stories live in the separate `gic-forge-kit-docs` repo, not here.
-- CI is Jenkins (`Jenkinsfile`). pm2 is never added to a `package.json` (AGPL; global install on VMs).
+- CI is Jenkins (`Jenkinsfile`). App release tarballs go to JFrog Artifactory. pm2 is already on the servers: ship `ecosystem.config.cjs`, never add pm2 to a `package.json`.
+- Primary colour is blue; brand red is `accent` only (never for buttons).
 - Font is Noto Sans; base body size is 14px (`--gfk-font-size-base: 0.875rem`). Do not set `html { font-size }`.
 - Angular: standalone components, `ChangeDetectionStrategy.OnPush`, signal APIs (`input()`, `output()`, `model()`, `computed()`), zoneless-compatible, no `NgModule`s.
 - Every component ships with: unit tests (Vitest), a Storybook story + MDX doc, keyboard support, and passes axe checks.

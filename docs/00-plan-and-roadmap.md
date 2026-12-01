@@ -45,19 +45,17 @@ Phases 1–3 can run in parallel once Phase 0 is done. The docs repo (Phase 7) s
 |---|---|---|---|
 | D1 | Monorepo | Rush + pnpm (Lerna depends on Nx) | ADR-0001, doc 02 |
 | D2 | Behaviour primitives | `@angular/cdk` + `@angular/aria` allowed; all visuals ours | ADR-0004, doc 06 |
-| D3 | Colours | Org: red `#CC0000`, black `#000000`, slate. Standard intents created by us. All from **one config file** `gfk.config.json` | ADR-0005, doc 03 |
+| D3 | Colours | Primary **blue** `#0066CC`; org red `#CC0000` as brand accent only, black as secondary, slate for neutrals. All from **one config file** `gfk.config.json` | ADR-0005, doc 03 |
 | D4 | Themes | Apple-style light (default); neon, eye-comfort dark by user choice | doc 03 |
 | D5 | CI | Jenkins (multibranch, Bitbucket source) | doc 09 |
 | D6 | Icons | Material Symbols SVG (free, Apache-2.0) default; pluggable sets e.g. Clarity | ADR-0006, doc 11 |
 | D7 | Docs | Storybook in a separate repo, hosted on a Linux VM | ADR-0007, doc 07 |
-| D8 | App hosting | SPA served by Express under pm2; pm2 global on VMs (AGPL) | ADR-0008, doc 12 |
+| D8 | App hosting | SPA served by Express under pm2 (already on servers; template ships `ecosystem.config.cjs`); TLS at the org load balancer | ADR-0008, doc 12 |
+| D10 | Release artifacts | App release tarballs go to org JFrog Artifactory | doc 09 |
 | D9 | Starter init | Zero-dependency Node script, later `npm create` CLI | ADR-0003, doc 08 |
 
 ## Still open
 
 | # | Question | Default until answered |
 |---|---|---|
-| O1 | Primary = brand red (same family as danger), or primary = black with red as accent only? | Primary red; danger is a distinct crimson + always icon + verb (doc 03) |
-| O2 | OSS/legal sign-off for pm2 (AGPL-3.0) on servers | Install globally on VMs only |
-| O3 | Is there a load balancer / nginx for TLS in front of the VMs? | Assume yes; the Express server also works directly |
-| O4 | Nexus raw repo for app release tarballs, or Jenkins artifacts only? | Jenkins artifacts + scp |
+| O1 | Should the `@gic-forge-kit/*` npm packages also publish to JFrog (npm repo) instead of Nexus? | Nexus hosted, as planned |

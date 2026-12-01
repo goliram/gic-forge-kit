@@ -5,7 +5,7 @@ Applied to every app made from the starter, and to the Storybook docs site.
 ## How it fits together
 
 ```
- Browser ──► (org load balancer / nginx, TLS – if present) ──► VM :8080
+ Browser ──► org load balancer (TLS) ──► VM :8080
                                                               │
                                                 pm2 (cluster mode, N instances)
                                                               │
@@ -17,11 +17,8 @@ Applied to every app made from the starter, and to the Storybook docs site.
                            + SPA fallback to index.html
 ```
 
-## pm2 licence note (important for Nexus IQ)
-`pm2` (7.1.x) is **AGPL-3.0**. Running it as a process manager does not put AGPL obligations on our app, but Nexus IQ policies often flag AGPL. So:
-- pm2 is **installed globally on the VMs** (`npm i -g pm2` once, via Nexus) and on developer machines if they want it.
-- It is **not** in any `package.json`, so it never appears in app dependency scans. Get a one-time approval from your OSS/legal team for using pm2 on servers.
-- `npm run serve:prod` runs the same server without pm2 for local checks.
+## Scope
+pm2 is **already installed and managed on the servers**, and TLS/routing is handled by the **org load balancer**. The template only has to ship a ready-to-use `ecosystem.config.cjs` and the small server it runs. pm2 is not added to any `package.json`.
 
 ## `server/server.mjs` responsibilities
 1. **Static files** from `dist/<name>/browser`:
@@ -30,7 +27,7 @@ Applied to every app made from the starter, and to the Storybook docs site.
 2. **SPA fallback**: any GET that accepts `text/html` and is not a file → `index.html` (deep links like `/orders/42` work after refresh).
 3. **Runtime base path**: `BASE_PATH` env (e.g. `/trade-portal/`) mounts the app there and rewrites `<base href>` in `index.html` once at start-up. One build works under any path.
 4. **Runtime config**: `GET /config.json` built from `APP_*` env vars (e.g. `APP_API_BASE_URL`, `APP_ENV_NAME`, `APP_FEATURE_FLAGS`). The Angular app loads it in `provideAppInitializer` before bootstrapping routes. **The same build artifact is promoted DEV → UAT → PROD**; only pm2 env changes.
-5. **Security headers** with `helmet` (CSP allowing self + configured API origins, `frame-ancestors 'none'`, HSTS when behind TLS), `compression` (gzip/brotli).
+5. **Security headers** with `helmet` (CSP allowing self + configured API origins, `frame-ancestors 'none'`), `compression` (gzip/brotli). `app.set('trust proxy', true)` so client IPs and protocol come from the load balancer's `X-Forwarded-*` headers; HSTS is left to the load balancer.
 6. **`/health`** → `200 {"status":"ok","version":"1.4.0"}` for load balancers and monitoring.
 7. **Optional API proxy** (`http-proxy-middleware`): `/api/*` → `API_PROXY_TARGET`, only enabled when the env var is set.
 8. Graceful shutdown on `SIGINT`/`SIGTERM` so `pm2 reload` is zero-downtime.
@@ -84,13 +81,11 @@ Secrets do **not** go in this file; put them in the VM's environment or a file o
 └── current → releases/1.4.1
 ```
 Deploy steps:
-1. Copy `release/<name>-<version>.tgz` to the VM (scp, or download from a Nexus **raw** repo).
+1. Download `<name>-<version>.tgz` from the org **JFrog Artifactory** generic repo (uploaded by the build stage).
 2. Extract into `releases/<version>/`, `npm ci --omit=dev` in `server/` (through Nexus).
 3. Switch `current` symlink.
 4. `pm2 startOrReload /opt/apps/<name>/current/ecosystem.config.cjs --env production --update-env`
 5. `pm2 save`
 6. Smoke test `curl -f http://localhost:<port><base>/health`.
 
-Rollback: point `current` at the previous release and repeat step 4.
-
-One-time VM setup: Node 24 LTS, `npm i -g pm2`, `pm2 startup systemd` (start on boot), `pm2 install pm2-logrotate`, a `deploy` user owning `/opt/apps` and `/var/log/pm2`.
+Rollback: point `current` at the previous release and repeat step 4 (or re-download an older version from Artifactory).

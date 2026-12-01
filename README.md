@@ -13,7 +13,7 @@ Alongside them:
 - **Docs site** (separate repo `gic-forge-kit-docs`): Storybook with foundations, component docs and **Patterns** (screens built from several components), hosted on a Linux VM with pm2.
 - **Starter template** (separate repo `gic-forge-kit-starter`): Angular app developers clone; `npm run init` asks for name/description and rewrites the project; served as an SPA by pm2.
 
-Design: Noto Sans, 14px base, Apple-style light theme (default), neon eye-comfort dark theme by choice, org colours red `#CC0000` / black / slate – **all from one file, `libraries/styles/gfk.config.json`**. Icons: Material Symbols SVG, pluggable (e.g. Clarity). CI: Jenkins. Registry: Nexus. Quality: SonarQube.
+Design: Noto Sans, 14px base, Apple-style light theme (default), neon eye-comfort dark theme by choice, primary blue, org red `#CC0000` as brand accent, black / slate – **all from one file, `libraries/styles/gfk.config.json`**. Icons: Material Symbols SVG, pluggable (e.g. Clarity). CI: Jenkins. Registry: Nexus. Quality: SonarQube.
 
 > Status: **planning**. Nothing is scaffolded yet. Start with [docs/00-plan-and-roadmap.md](docs/00-plan-and-roadmap.md).
 
@@ -52,6 +52,7 @@ Design: Noto Sans, 14px base, Apple-style light theme (default), neon eye-comfor
 | Font | Noto Sans via `@fontsource/noto-sans` 5.x (self-hosted) |
 | Icons | `@material-symbols/svg-400` 0.49.x; optional `@cds/core` 6.x (Clarity) |
 | Server (starter) | Express 5.3, helmet 8, compression 1.8, http-proxy-middleware 4 |
-| pm2 | 7.1.x – installed globally on VMs only (AGPL-3.0) |
+| pm2 | already on servers; template ships `ecosystem.config.cjs` |
+| Release artifacts | org JFrog Artifactory |
 
 TypeScript: use whatever range Angular 22 declares, not simply the latest (TS 7 is out; confirm Angular support before moving).

@@ -22,8 +22,8 @@ gfk.config.json ──► tools/build-tokens.mjs ──► tokens/*.json (DTCG, 
 
 | Theme | Feel | Key traits |
 |---|---|---|
-| **Light (default)** | Apple-style: calm, airy, content-first | Off-white page (`#F5F5F7`), white cards, near-black text (`#1D1D1F`), hairline borders, soft large-radius shadows, translucent blurred top bars, restrained colour – brand red used sparingly as the accent |
-| **Dark (opt-in)** | Neon accents, eye-comfort | Never pure black: deep blue-slate page (`#0E1116`), lifted surfaces, off-white text (`#E6EDF3`, not `#FFF`), neon but slightly softened accents (red, mint, amber, cyan, violet), solid neon fills use **dark text** for readability, no heavy glows on text |
+| **Light (default)** | Apple-style: calm, airy, content-first | Off-white page (`#F5F5F7`), white cards, near-black text (`#1D1D1F`), hairline borders, soft large-radius shadows, translucent blurred top bars, restrained colour – blue for actions, brand red only for brand moments |
+| **Dark (opt-in)** | Neon accents, eye-comfort | Never pure black: deep blue-slate page (`#0E1116`), lifted surfaces, off-white text (`#E6EDF3`, not `#FFF`), neon but slightly softened accents (blue, mint, amber, cyan, brand red, violet), solid neon fills use **dark text** for readability, no heavy glows on text |
 
 Both themes are checked automatically: every text/surface pair and every fill/on-fill pair must meet **WCAG 2.2 AA** (4.5:1 text, 3:1 control borders and focus ring), or the token build fails.
 
@@ -49,6 +49,7 @@ Both themes are checked automatically: every text/surface pair and every fill/on
     "slate":  { "seed": "{brand.slate}" },
     "gray":   { "seed": "#6E6E73", "steps": { "50": "#F5F5F7", "100": "#E8E8ED", "300": "#D2D2D7", "900": "#1D1D1F" } },
     "blue":   { "seed": "#0066CC" },
+    "teal":   { "seed": "#0E7490" },
     "green":  { "seed": "#1A7F37" },
     "amber":  { "seed": "#9A5B00" },
     "crimson":{ "seed": "#B3261E" },
@@ -67,13 +68,14 @@ Both themes are checked automatically: every text/surface pair and every fill/on
         "focusRing": "{blue.600}", "overlay": "rgba(0,0,0,0.40)"
       },
       "intents": {
-        "primary":   { "base": "#CC0000", "on": "#FFFFFF" },
+        "primary":   { "base": "{blue.600}", "on": "#FFFFFF" },   // #0066CC
         "secondary": { "base": "#1D1D1F", "on": "#FFFFFF" },
         "success":   { "base": "#1A7F37", "on": "#FFFFFF" },
         "warning":   { "base": "#9A5B00", "on": "#FFFFFF" },
         "danger":    { "base": "#B3261E", "on": "#FFFFFF" },
-        "info":      { "base": "#0066CC", "on": "#FFFFFF" },
-        "neutral":   { "base": "#6E6E73", "on": "#FFFFFF" }
+        "info":      { "base": "#0E7490", "on": "#FFFFFF" },
+        "neutral":   { "base": "#6E6E73", "on": "#FFFFFF" },
+        "accent":    { "base": "{brand.red}", "on": "#FFFFFF" }   // brand moments only
       }
     },
     "dark": {
@@ -85,14 +87,15 @@ Both themes are checked automatically: every text/surface pair and every fill/on
         "focusRing": "#4CC9F0", "overlay": "rgba(0,0,0,0.60)"
       },
       "intents": {
-        "primary":   { "base": "#FF4D5E", "on": "#0E1116" },
+        "primary":   { "base": "#4D9FFF", "on": "#0E1116" },
         "secondary": { "base": "#E6EDF3", "on": "#0E1116" },
         "success":   { "base": "#3DDC97", "on": "#0E1116" },
         "warning":   { "base": "#FFC857", "on": "#0E1116" },
         "danger":    { "base": "#FF7B72", "on": "#0E1116" },
         "info":      { "base": "#4CC9F0", "on": "#0E1116" },
         "neutral":   { "base": "#8B949E", "on": "#0E1116" },
-        "accent":    { "base": "#B98CFF", "on": "#0E1116" }
+        "accent":    { "base": "#FF4D5E", "on": "#0E1116" },   // neon brand red
+        "highlight": { "base": "#B98CFF", "on": "#0E1116" }    // violet, charts/tags
       },
       "glow": true          // subtle neon glow on focus ring & solid buttons only
     }
@@ -121,26 +124,27 @@ Hand-checked contrast of these defaults (computed during planning; the build re-
 
 | Light (vs `#FFFFFF` / `#F5F5F7`) | ratio | Dark (vs page `#0E1116` / surface `#161B22`) | ratio |
 |---|---|---|---|
-| primary `#CC0000` | 5.9 / 5.4 | primary `#FF4D5E` | 5.8 / 5.3 |
+| primary `#0066CC` | 5.6 / 5.1 | primary `#4D9FFF` | 7.0 / 6.4 |
 | secondary `#1D1D1F` | 16.8 / 15.5 | secondary `#E6EDF3` | 16.0 / 14.6 |
 | success `#1A7F37` | 5.1 / 4.7 | success `#3DDC97` | 10.7 / 9.8 |
 | warning `#9A5B00` | 5.4 / 5.0 | warning `#FFC857` | 12.3 / 11.3 |
 | danger `#B3261E` | 6.5 / 6.0 | danger `#FF7B72` | 7.5 / 6.9 |
-| info `#0066CC` | 5.6 / 5.1 | info `#4CC9F0` | 9.8 / 9.0 |
+| info `#0E7490` | 5.4 / 4.9 | info `#4CC9F0` | 9.8 / 9.0 |
+| accent (brand red) `#CC0000` | 5.9 / 5.4 | accent `#FF4D5E` | 5.8 / 5.3 |
 | muted text `#6E6E73` | 5.1 / 4.7 | muted text `#9DA7B3` | – / 7.1 |
 
 Dark solid fills use dark text (`on: #0E1116`); the same ratios apply.
 
-### Primary vs danger (both red) – decision to confirm
-The org red is the primary colour, and danger is also red. Defaults keep them apart:
-- danger is a deeper crimson (`#B3261E`) vs brand red (`#CC0000`); in dark, coral (`#FF7B72`) vs neon red (`#FF4D5E`);
-- destructive actions **always** show an icon and an explicit verb ("Delete invoice"); `solid danger` only appears inside confirmation dialogs.
-
-If you'd rather keep red purely as brand accent, change one line: `"primary": { "base": "{brand.black}" }` (Apple-store-style black buttons), and red stays on brand moments (top bar stripe, active nav indicator, logo).
+### Where the org colours go
+- **Primary is blue** (`#0066CC` light, `#4D9FFF` dark) – all main actions, links, selected states, focus ring.
+- **Brand red `#CC0000`** is the `accent` intent, used only for brand moments: top bar brand stripe, logo area, active side-nav indicator, highlights. Not for buttons, so it never competes with `danger`.
+- **Black** is `secondary` (`#1D1D1F` light, off-white in dark) for strong secondary buttons.
+- **Slate** backs neutral surfaces/borders in dark mode and is exposed as `--gfk-slate-*`.
+- **Danger** stays a distinct crimson (`#B3261E` / coral `#FF7B72` in dark); destructive actions still show an icon and an explicit verb.
 
 ## Generated semantic tokens (what components use)
 
-For each intent `primary | secondary | success | warning | danger | info | neutral | accent`:
+For each intent `primary | secondary | success | warning | danger | info | neutral | accent | highlight`:
 
 | Token | Derived from `base` |
 |---|---|
