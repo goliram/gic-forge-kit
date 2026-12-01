@@ -22,7 +22,12 @@ gic-forge-kit-starter/
 ├── angular.json               # project name: __PROJECT_NAME__
 ├── package.json               # name/description placeholders, "init" script
 ├── sonar-project.properties   # sonar.projectKey=__PROJECT_NAME__
-├── bitbucket-pipelines.yml    # install, lint, test, build, sonar
+├── Jenkinsfile                # build, test, sonar, package, deploy with pm2 (doc 09)
+├── ecosystem.config.cjs       # pm2 apps definition (doc 12)
+├── server/
+│   ├── package.json           # server-only deps: express, compression, helmet, http-proxy-middleware
+│   └── server.mjs             # serves the built SPA: SPA fallback, cache headers, /health, /config.json, optional /api proxy
+├── public/config.json         # local-dev runtime config (same shape the server generates)
 ├── README.md                  # __PROJECT_TITLE__ / __PROJECT_DESCRIPTION__
 ├── scripts/
 │   ├── init.mjs               # the initializer
@@ -48,6 +53,9 @@ Placeholders (all uppercase, double underscores, easy to grep):
 | `__APP_PREFIX__` | `tp` (Angular selector prefix) | angular.json, eslint config |
 | `__TEAM__` / `__AUTHOR__` | `Markets IT` | package.json, README |
 | `__REPO_URL__` | Bitbucket URL | package.json `repository`, README badges |
+| `__PORT__` | `8080` | ecosystem.config.cjs |
+| `__BASE_PATH__` | `/` or `/trade-portal/` | ecosystem.config.cjs (runtime base href) |
+| `__PM2_INSTANCES__` | `2` | ecosystem.config.cjs |
 
 ## Step 2 – `npm run init` flow
 
@@ -63,6 +71,9 @@ $ npm run init
   ? Angular selector prefix: tp
   ? Team / author: Markets IT
   ? New Bitbucket repo URL (optional): https://bitbucket.<org>/scm/mkt/trade-portal.git
+  ? Server port for pm2: 8080
+  ? Base path the app is served under: /
+  ? pm2 instances (number or "max"): 2
   ? Re-initialise git history? (Y/n) Y
   ? Install dependencies now? (Y/n) Y
 
@@ -78,11 +89,23 @@ What `init.mjs` does, in order:
 1. Refuse to run if already initialised (no placeholders left) – idempotency guard.
 2. Collect answers (prompts, or `--name`, `--title`, `--description`, `--prefix`, `--team`, `--repo`, `--yes` flags). Validate: npm package name rules, prefix `^[a-z][a-z0-9]{1,5}$`.
 3. Replace placeholders in the files listed in `init.config.json`; JSON files edited as objects, others as text.
-4. Update `angular.json` project key and `prefix`; update ESLint selector prefix rule.
+4. Update `angular.json` project key and `prefix`; update ESLint selector prefix rule; set the pm2 app name, port, base path and instances in `ecosystem.config.cjs`.
 5. Optionally `rm -rf .git && git init && git add -A && git commit -m "chore: initialise from gic-forge-kit-starter vX.Y.Z"`, set `origin`.
 6. Optionally run `npm install` (through Nexus `.npmrc`).
 7. Delete `scripts/init.mjs`, `init.config.json`, and the `init` npm script; print next steps.
 8. Write `.gfk-starter.json` with the template version used (helps future upgrade tooling).
+
+## npm scripts in the starter
+
+| Script | Does |
+|---|---|
+| `npm start` | `ng serve` (dev, hot reload) |
+| `npm run build` | production build → `dist/<name>/browser` |
+| `npm test` / `npm run lint` | Vitest / ESLint + Stylelint |
+| `npm run serve:prod` | build + `node server/server.mjs` – the exact production server, no pm2 needed |
+| `npm run pm2:start` | `pm2 start ecosystem.config.cjs` (needs pm2 installed globally) |
+| `npm run pm2:logs` / `pm2:stop` | convenience wrappers |
+| `npm run package` | creates `release/<name>-<version>.tgz` (dist + server + ecosystem) for Jenkins |
 
 ## Step 3 (later) – `npm create @gic-forge-kit/app`
 

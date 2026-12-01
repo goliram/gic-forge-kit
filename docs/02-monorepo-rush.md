@@ -24,13 +24,13 @@ Edit `rush.json`:
   "projectFolderMinDepth": 2,
   "projectFolderMaxDepth": 2,
   "projects": [
+    { "packageName": "@gic-forge-kit/build-tokens",      "projectFolder": "tools/build-tokens" },
     { "packageName": "@gic-forge-kit/tsconfig",          "projectFolder": "tools/tsconfig" },
     { "packageName": "@gic-forge-kit/eslint-config",     "projectFolder": "tools/eslint-config" },
     { "packageName": "@gic-forge-kit/stylelint-config",  "projectFolder": "tools/stylelint-config" },
     { "packageName": "@gic-forge-kit/styles",   "projectFolder": "libraries/styles",   "versionPolicyName": "forge-kit" },
     { "packageName": "@gic-forge-kit/js-utils", "projectFolder": "libraries/js-utils", "versionPolicyName": "forge-kit" },
     { "packageName": "@gic-forge-kit/ngx",      "projectFolder": "libraries/ngx",      "versionPolicyName": "forge-kit" },
-    { "packageName": "gfk-docs",        "projectFolder": "apps/docs" },
     { "packageName": "gfk-playground",  "projectFolder": "apps/playground" }
   ]
 }

@@ -1,171 +1,232 @@
 # 03 – Design tokens & theming
 
-Everything visual is a token. Components never contain raw hex values, pixel font sizes, or magic spacing.
+Everything visual is a token, and **every token comes from one file**:
 
-## Token tiers
+> **`libraries/styles/gfk.config.json`** – the only file you edit to change brand colours, intents, themes, font, base size, radius or density.
 
-| Tier | Example | Who uses it |
+A build step turns it into CSS custom properties, SCSS, TypeScript and JSON. Components never contain raw hex values, pixel font sizes or magic spacing.
+
+```
+gfk.config.json ──► tools/build-tokens.mjs ──► tokens/*.json (DTCG, generated, git-ignored)
+                     (expands seeds into          │
+                      50–950 scales, OKLCH)       ▼
+                                           Style Dictionary 5
+                                                  │
+              ┌───────────────┬───────────────────┼────────────────┐
+              ▼               ▼                   ▼                ▼
+      dist/css/tokens.css  dist/scss/_tokens  dist/tokens/index.js  dist/tokens/tokens.json
+      (:root + themes)     (Sass maps)        (+ .d.ts)             (Figma / docs swatches)
+```
+
+## Design direction
+
+| Theme | Feel | Key traits |
 |---|---|---|
-| **1. Primitive** (raw palette & scales) | `--gfk-blue-600`, `--gfk-space-4` | Only tier-2 tokens. Never components. |
-| **2. Semantic** (meaning) | `--gfk-color-primary`, `--gfk-color-text`, `--gfk-color-border` | Components and app code |
-| **3. Component** (optional overrides) | `--gfk-btn-height-md`, `--gfk-btn-radius` | One component; default to semantic tokens |
+| **Light (default)** | Apple-style: calm, airy, content-first | Off-white page (`#F5F5F7`), white cards, near-black text (`#1D1D1F`), hairline borders, soft large-radius shadows, translucent blurred top bars, restrained colour – brand red used sparingly as the accent |
+| **Dark (opt-in)** | Neon accents, eye-comfort | Never pure black: deep blue-slate page (`#0E1116`), lifted surfaces, off-white text (`#E6EDF3`, not `#FFF`), neon but slightly softened accents (red, mint, amber, cyan, violet), solid neon fills use **dark text** for readability, no heavy glows on text |
 
-Themes (light, dark, brand variants) only re-map **tier 2**. That is what makes theming cheap.
+Both themes are checked automatically: every text/surface pair and every fill/on-fill pair must meet **WCAG 2.2 AA** (4.5:1 text, 3:1 control borders and focus ring), or the token build fails.
 
-Source format: JSON in the W3C **Design Tokens (DTCG)** format under `libraries/styles/tokens/`, built by **Style Dictionary 5** into:
-- `dist/css/tokens.css` – custom properties on `:root` and theme selectors
-- `dist/scss/_tokens.scss` – Sass variables/maps (for media queries, where custom properties cannot be used)
-- `dist/tokens/index.js` + `.d.ts` – typed values for TS
-- `dist/tokens/tokens.json` – for Figma sync / other tools
+## The config file
+
+`libraries/styles/gfk.config.json` (validated by `gfk.config.schema.json`, so VS Code gives autocomplete and errors):
+
+```jsonc
+{
+  "$schema": "./gfk.config.schema.json",
+
+  // 1. Brand – org colours. Change here, everything regenerates.
+  "brand": {
+    "red":   "#CC0000",
+    "black": "#000000",
+    "slate": "#64748B"
+  },
+
+  // 2. Palettes – one seed per hue; the build generates 50…950 in OKLCH.
+  //    A seed can reference a brand colour. "steps" can pin individual shades.
+  "palettes": {
+    "red":    { "seed": "{brand.red}" },
+    "slate":  { "seed": "{brand.slate}" },
+    "gray":   { "seed": "#6E6E73", "steps": { "50": "#F5F5F7", "100": "#E8E8ED", "300": "#D2D2D7", "900": "#1D1D1F" } },
+    "blue":   { "seed": "#0066CC" },
+    "green":  { "seed": "#1A7F37" },
+    "amber":  { "seed": "#9A5B00" },
+    "crimson":{ "seed": "#B3261E" },
+    "violet": { "seed": "#7C3AED" }
+  },
+
+  // 3. Themes – map each role to a palette shade or a literal colour.
+  "themes": {
+    "light": {
+      "default": true,
+      "surface": {
+        "bg": "{gray.50}", "surface": "#FFFFFF", "raised": "#FFFFFF",
+        "translucent": "rgba(255,255,255,0.72)",
+        "text": "{gray.900}", "textMuted": "#6E6E73", "textDisabled": "#AEAEB2",
+        "border": "{gray.300}", "borderStrong": "#86868B",
+        "focusRing": "{blue.600}", "overlay": "rgba(0,0,0,0.40)"
+      },
+      "intents": {
+        "primary":   { "base": "#CC0000", "on": "#FFFFFF" },
+        "secondary": { "base": "#1D1D1F", "on": "#FFFFFF" },
+        "success":   { "base": "#1A7F37", "on": "#FFFFFF" },
+        "warning":   { "base": "#9A5B00", "on": "#FFFFFF" },
+        "danger":    { "base": "#B3261E", "on": "#FFFFFF" },
+        "info":      { "base": "#0066CC", "on": "#FFFFFF" },
+        "neutral":   { "base": "#6E6E73", "on": "#FFFFFF" }
+      }
+    },
+    "dark": {
+      "surface": {
+        "bg": "#0E1116", "surface": "#161B22", "raised": "#1C2230",
+        "translucent": "rgba(22,27,34,0.72)",
+        "text": "#E6EDF3", "textMuted": "#9DA7B3", "textDisabled": "#5B6573",
+        "border": "#2D3542", "borderStrong": "#6E7681",
+        "focusRing": "#4CC9F0", "overlay": "rgba(0,0,0,0.60)"
+      },
+      "intents": {
+        "primary":   { "base": "#FF4D5E", "on": "#0E1116" },
+        "secondary": { "base": "#E6EDF3", "on": "#0E1116" },
+        "success":   { "base": "#3DDC97", "on": "#0E1116" },
+        "warning":   { "base": "#FFC857", "on": "#0E1116" },
+        "danger":    { "base": "#FF7B72", "on": "#0E1116" },
+        "info":      { "base": "#4CC9F0", "on": "#0E1116" },
+        "neutral":   { "base": "#8B949E", "on": "#0E1116" },
+        "accent":    { "base": "#B98CFF", "on": "#0E1116" }
+      },
+      "glow": true          // subtle neon glow on focus ring & solid buttons only
+    }
+    // add more: "brand-x": { "extends": "light", "intents": { "primary": { … } } }
+  },
+
+  // 4. Typography
+  "typography": {
+    "fontFamily": "Noto Sans",
+    "fallback": ["system-ui", "-apple-system", "Segoe UI", "Roboto", "Arial", "sans-serif"],
+    "monoFamily": "Noto Sans Mono",
+    "weights": [400, 500, 600, 700],
+    "baseSizePx": 14,
+    "scaleRatio": 1.125            // used to derive md…4xl, rounded to whole px
+  },
+
+  // 5. Shape, depth, density, motion
+  "shape":   { "radius": { "sm": 6, "md": 8, "lg": 12, "xl": 18, "full": 9999 }, "buttonShape": "rounded" }, // or "pill"
+  "density": { "default": "comfortable", "controlHeights": { "sm": 28, "md": 36, "lg": 44 }, "compactDelta": -4 },
+  "motion":  { "fast": 120, "normal": 200, "slow": 320, "easing": "cubic-bezier(0.25, 0.1, 0.25, 1)" },
+  "effects": { "translucentBlurPx": 20, "shadowStyle": "soft" }
+}
+```
+
+Hand-checked contrast of these defaults (computed during planning; the build re-checks):
+
+| Light (vs `#FFFFFF` / `#F5F5F7`) | ratio | Dark (vs page `#0E1116` / surface `#161B22`) | ratio |
+|---|---|---|---|
+| primary `#CC0000` | 5.9 / 5.4 | primary `#FF4D5E` | 5.8 / 5.3 |
+| secondary `#1D1D1F` | 16.8 / 15.5 | secondary `#E6EDF3` | 16.0 / 14.6 |
+| success `#1A7F37` | 5.1 / 4.7 | success `#3DDC97` | 10.7 / 9.8 |
+| warning `#9A5B00` | 5.4 / 5.0 | warning `#FFC857` | 12.3 / 11.3 |
+| danger `#B3261E` | 6.5 / 6.0 | danger `#FF7B72` | 7.5 / 6.9 |
+| info `#0066CC` | 5.6 / 5.1 | info `#4CC9F0` | 9.8 / 9.0 |
+| muted text `#6E6E73` | 5.1 / 4.7 | muted text `#9DA7B3` | – / 7.1 |
+
+Dark solid fills use dark text (`on: #0E1116`); the same ratios apply.
+
+### Primary vs danger (both red) – decision to confirm
+The org red is the primary colour, and danger is also red. Defaults keep them apart:
+- danger is a deeper crimson (`#B3261E`) vs brand red (`#CC0000`); in dark, coral (`#FF7B72`) vs neon red (`#FF4D5E`);
+- destructive actions **always** show an icon and an explicit verb ("Delete invoice"); `solid danger` only appears inside confirmation dialogs.
+
+If you'd rather keep red purely as brand accent, change one line: `"primary": { "base": "{brand.black}" }` (Apple-store-style black buttons), and red stays on brand moments (top bar stripe, active nav indicator, logo).
+
+## Generated semantic tokens (what components use)
+
+For each intent `primary | secondary | success | warning | danger | info | neutral | accent`:
+
+| Token | Derived from `base` |
+|---|---|
+| `--gfk-color-{intent}` | base |
+| `--gfk-color-{intent}-hover` | light: 8% darker (OKLCH L); dark: 8% lighter |
+| `--gfk-color-{intent}-active` | light: 14% darker; dark: 14% lighter |
+| `--gfk-color-{intent}-subtle` | base at 10% over surface (light) / 16% (dark) |
+| `--gfk-color-{intent}-subtle-hover` | 16% / 24% |
+| `--gfk-color-{intent}-border` | base at 40% |
+| `--gfk-color-{intent}-text` | base, auto-darkened/lightened until ≥ 4.5:1 on surface |
+| `--gfk-color-on-{intent}` | `on` |
+
+Surface tokens: `--gfk-color-bg`, `-surface`, `-surface-raised`, `-surface-translucent`, `-text`, `-text-muted`, `-text-disabled`, `-border`, `-border-strong`, `-focus-ring`, `-overlay`.
+
+Brand tokens are also exposed for brand moments: `--gfk-brand-red`, `--gfk-brand-black`, `--gfk-slate-{50…950}`.
 
 ## Typography
 
-**Font family: Noto Sans** (Google Fonts, SIL Open Font License).
+**Font: Noto Sans**, self-hosted by default via `@fontsource/noto-sans` (comes through Nexus, works where Google Fonts is blocked); `@gic-forge-kit/styles/fonts-google-cdn.css` is the opt-in CDN alternative.
 
-Loading: **self-host by default** through `@fontsource/noto-sans` (an npm package, so it comes through Nexus and works on networks that block `fonts.googleapis.com`). `@gic-forge-kit/styles/fonts.css` imports weights 400, 500, 600, 700 (latin + latin-ext) with `font-display: swap`. An opt-in `@gic-forge-kit/styles/fonts-google-cdn.css` uses the Google Fonts CDN for teams that prefer it.
+**Base size 14px** → `--gfk-font-size-base: 0.875rem`, applied on `body`. We do **not** set `html { font-size }`, so the user's browser font setting and zoom keep working and third-party `rem` values are not shrunk.
 
-Fallback stack:
-```css
---gfk-font-family-sans: "Noto Sans", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
---gfk-font-family-mono: "Noto Sans Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-```
-
-**Base size: 14px.** Implemented as `--gfk-font-size-base: 0.875rem` and applied on `body`.
-We do **not** set `html { font-size: 14px }`: that would override the user's browser font setting (accessibility) and shrink every third-party `rem` value in consuming apps. All sizes are in `rem` so browser zoom/font settings still work.
-
-| Token | rem | px @16 root | Line height | Use |
+| Token | px | rem | Line height | Use |
 |---|---|---|---|---|
-| `--gfk-font-size-2xs` | 0.6875 | 11 | 1rem | Micro labels (sparingly) |
-| `--gfk-font-size-xs` | 0.75 | 12 | 1rem | Captions, helper text |
-| `--gfk-font-size-sm` | 0.8125 | 13 | 1.125rem | Dense tables, small buttons |
-| **`--gfk-font-size-base`** | **0.875** | **14** | **1.25rem (20px)** | **Body, inputs, buttons (md)** |
-| `--gfk-font-size-md` | 1 | 16 | 1.5rem | Lead text, large buttons |
-| `--gfk-font-size-lg` | 1.125 | 18 | 1.625rem | H5 |
-| `--gfk-font-size-xl` | 1.25 | 20 | 1.75rem | H4 |
-| `--gfk-font-size-2xl` | 1.5 | 24 | 2rem | H3 |
-| `--gfk-font-size-3xl` | 1.875 | 30 | 2.375rem | H2 |
-| `--gfk-font-size-4xl` | 2.25 | 36 | 2.75rem | H1 / page title |
+| `--gfk-font-size-xs` | 12 | 0.75 | 16px | Captions, helper text |
+| `--gfk-font-size-sm` | 13 | 0.8125 | 18px | Dense tables, small buttons |
+| **`--gfk-font-size-base`** | **14** | **0.875** | **20px** | **Body, inputs, md buttons** |
+| `--gfk-font-size-md` | 16 | 1 | 24px | Lead text, lg buttons |
+| `--gfk-font-size-lg` | 18 | 1.125 | 26px | H5 |
+| `--gfk-font-size-xl` | 20 | 1.25 | 28px | H4 |
+| `--gfk-font-size-2xl` | 24 | 1.5 | 32px | H3 |
+| `--gfk-font-size-3xl` | 30 | 1.875 | 38px | H2 |
+| `--gfk-font-size-4xl` | 36 | 2.25 | 44px | H1 / page title |
 
-Weights: `--gfk-font-weight-regular: 400`, `-medium: 500`, `-semibold: 600`, `-bold: 700`. Buttons and labels use 500; headings 600.
+Weights: 400 body, 500 buttons/labels, 600 headings, 700 emphasis. Headings ≥ 2xl get `letter-spacing: -0.01em` (Apple-like tight display type).
 
-## Color
-
-### Primitive palettes (placeholders until brand values arrive – Q2)
-Each palette has 11 steps: `50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950`.
-
-| Palette | Role it backs | Placeholder 600 |
-|---|---|---|
-| `brand` | primary | `#1F4E9E` (replace with GIC brand) |
-| `accent` | secondary | `#0E7C86` |
-| `green` | success | `#15803D` |
-| `amber` | warning | `#B45309` |
-| `red` | danger | `#C62828` |
-| `sky` | info | `#0369A1` |
-| `gray` | neutral, text, borders, surfaces | `#4B5563` |
-
-Generate the steps with OKLCH so lightness is even across hues (Style Dictionary transform or a one-off script); then hand-tune.
-
-### Semantic color tokens (the API components use)
-
-For each **intent** `primary | secondary | success | warning | danger | info | neutral`:
-
-| Token | Meaning | Light theme maps to |
-|---|---|---|
-| `--gfk-color-{intent}` | Solid fill | palette-600 |
-| `--gfk-color-{intent}-hover` | Hover fill | palette-700 |
-| `--gfk-color-{intent}-active` | Pressed fill | palette-800 |
-| `--gfk-color-{intent}-subtle` | Tinted background | palette-50 |
-| `--gfk-color-{intent}-subtle-hover` | | palette-100 |
-| `--gfk-color-{intent}-border` | Outline / border | palette-300 |
-| `--gfk-color-{intent}-text` | Text in that intent on default surface | palette-700 |
-| `--gfk-color-on-{intent}` | Text/icon on the solid fill | white (or 950 for warning) |
-
-Surfaces and text:
-
-| Token | Light | Dark |
-|---|---|---|
-| `--gfk-color-bg` (page) | gray-50 | gray-950 |
-| `--gfk-color-surface` (cards, inputs) | white | gray-900 |
-| `--gfk-color-surface-raised` (menus, dialogs) | white | gray-800 |
-| `--gfk-color-text` | gray-900 | gray-50 |
-| `--gfk-color-text-muted` | gray-600 | gray-400 |
-| `--gfk-color-text-disabled` | gray-400 | gray-600 |
-| `--gfk-color-border` | gray-300 | gray-700 |
-| `--gfk-color-border-strong` | gray-500 | gray-500 |
-| `--gfk-color-focus-ring` | brand-500 | brand-400 |
-| `--gfk-color-overlay` (backdrop) | gray-950 / 50% | black / 60% |
-
-**Contrast rule (enforced by a test in Phase 1):** every text token on every surface token, and every `on-{intent}` on `{intent}`, must meet WCAG 2.2 AA (4.5:1 for text, 3:1 for borders of inputs and focus rings). The test uses `contrastRatio()` from `js-utils` against the built token JSON and fails the build otherwise.
-
-## Spacing, size, shape, depth, motion
+## Other scales (also from the config)
 
 | Scale | Tokens |
 |---|---|
-| Spacing (4px grid) | `--gfk-space-0` 0, `-0-5` 2px, `-1` 4px, `-2` 8px, `-3` 12px, `-4` 16px, `-5` 20px, `-6` 24px, `-8` 32px, `-10` 40px, `-12` 48px, `-16` 64px |
-| Radius | `--gfk-radius-none` 0, `-sm` 2px, `-md` 4px (default), `-lg` 8px, `-xl` 12px, `-full` 9999px |
-| Border width | `--gfk-border-width` 1px, `-thick` 2px |
-| Shadow | `--gfk-shadow-xs/sm/md/lg/xl` (dark theme uses lighter borders instead of heavier shadows) |
-| Z-index | `--gfk-z-dropdown` 1000, `-sticky` 1100, `-overlay` 1200, `-modal` 1300, `-popover` 1400, `-toast` 1500, `-tooltip` 1600 |
-| Motion | `--gfk-duration-fast` 100ms, `-normal` 200ms, `-slow` 300ms; `--gfk-ease-standard`, `-emphasized`; all disabled under `prefers-reduced-motion` |
-| Breakpoints (SCSS only) | sm 576, md 768, lg 1024, xl 1280, 2xl 1536 |
-| Control heights | `--gfk-control-height-sm` 28px, `-md` 36px, `-lg` 44px |
+| Spacing (4px grid) | `--gfk-space-0` 0, `-0-5` 2, `-1` 4, `-2` 8, `-3` 12, `-4` 16, `-5` 20, `-6` 24, `-8` 32, `-10` 40, `-12` 48, `-16` 64 |
+| Radius | `--gfk-radius-sm` 6, `-md` 8 (controls), `-lg` 12 (cards), `-xl` 18 (dialogs), `-full` |
+| Shadow (light, soft) | `--gfk-shadow-sm/md/lg/xl`: large blur, low opacity (e.g. `0 4px 24px rgba(0,0,0,.06)`). Dark uses lighter borders + `--gfk-glow-{intent}` instead |
+| Effects | `--gfk-blur-translucent: 20px` → `backdrop-filter: saturate(180%) blur(20px)` on top bars, menus |
+| Z-index | dropdown 1000, sticky 1100, overlay 1200, modal 1300, popover 1400, toast 1500, tooltip 1600 |
+| Motion | 120 / 200 / 320ms, easing from config; all set to 0 under `prefers-reduced-motion` |
+| Control heights | sm 28, md 36, lg 44 (compact: −4) |
+| Breakpoints (SCSS) | sm 576, md 768, lg 1024, xl 1280, 2xl 1536 |
 
-## Themes
+## Theme switching
 
 ```html
-<html data-gfk-theme="light">   <!-- or "dark", or absent = follow OS -->
+<html data-gfk-theme="light">   <!-- default; "dark" by user choice -->
 <html data-gfk-density="compact">
 ```
+- Light is the default. Dark is **only** applied when the user chooses it (toggle in the app bar), not automatically. Optional `"system"` mode exists for apps that want to follow the OS.
+- `setTheme()` in `js-utils`, wrapped by `GfkThemeService` (signals) in `ngx`; the choice is stored in `localStorage` and applied before first paint by a small inline script (included in the starter's `index.html`) to avoid a flash.
+- Brand sub-themes: add an entry under `themes` with `"extends": "light"` and override only what differs.
 
-- `:root` holds light values; `[data-gfk-theme="dark"]` and `@media (prefers-color-scheme: dark) { :root:not([data-gfk-theme="light"]) }` hold dark values.
-- **Density** `comfortable` (default) / `compact` changes control heights (-4px), spacing in tables/lists, not font size.
-- **Brand themes**: an app may add `[data-gfk-theme="brand-x"]` that overrides only `--gfk-color-primary*` / `--gfk-color-secondary*`. Doc example + Storybook theme switcher included.
-- Runtime switching: `setTheme()` in `js-utils`, wrapped by `GfkThemeService` (signal-based) in `ngx`; persisted in `localStorage`, applied before first paint by a tiny inline script snippet documented in the starter.
+## Button standard
 
-## Button standard (applies to every button-like control)
+| Variant | Light look | Dark look | Use |
+|---|---|---|---|
+| `solid` | Fill `{intent}`, text `on-{intent}` | Neon fill, dark text, faint glow on hover/focus | One main action per view |
+| `outline` | Hairline `{intent}-border`, text `{intent}-text` | Same, neon text | Secondary actions |
+| `soft` | Fill `{intent}-subtle` | Same | Filters, dense UIs |
+| `ghost` | Transparent, subtle fill on hover | Same | Toolbars, row actions |
+| `link` | Text only | Same | Inline actions |
 
-### Variants × intents
-| Variant | Look | Typical use |
-|---|---|---|
-| `solid` | Filled `--gfk-color-{intent}`, text `on-{intent}` | The one main action in a view |
-| `outline` | Transparent, border `{intent}-border`, text `{intent}-text` | Secondary actions |
-| `soft` | Fill `{intent}-subtle`, text `{intent}-text` | Low-emphasis actions in dense UIs, filters |
-| `ghost` | Transparent, text `{intent}-text`, subtle fill on hover | Toolbar, table row actions |
-| `link` | Looks like a link, no padding | Inline actions in text |
+Intents for buttons: `primary` (default), `secondary`, `success`, `warning`, `danger`, `neutral`.
 
-Intents: `primary` (default), `secondary`, `success`, `warning`, `danger`, `neutral`. `info` is for messages, not buttons.
-
-Usage rules (in docs):
-- At most **one `solid primary`** per view/section.
-- Destructive actions use `danger`; the confirm button in a destructive dialog is `solid danger`.
-- Button order in dialogs and forms: primary action **last** (right) on desktop. Cancel = `outline neutral`.
-
-### Sizes
 | Size | Height | Padding x | Font | Icon |
 |---|---|---|---|---|
-| `sm` | 28px | 12px | 13px (sm) | 16px |
-| `md` (default) | 36px | 16px | 14px (base) | 18px |
-| `lg` | 44px | 20px | 16px (md) | 20px |
+| `sm` | 28 | 12 | 13 | 16 |
+| `md` | 36 | 16 | 14 | 18 |
+| `lg` | 44 | 20 | 16 | 20 |
 
-Icon-only buttons are square at the same heights and **require** `aria-label`.
+Shape from config: `rounded` (radius-md, default) or `pill` (Apple-web style).
 
-### States
-| State | Rule |
-|---|---|
-| Hover | `-hover` token; no layout shift |
-| Active/pressed | `-active` token |
-| Focus | `:focus-visible` only: 2px `--gfk-color-focus-ring` outline, 2px offset. Never removed. |
-| Disabled | `aria-disabled="true"` preferred over `disabled` when the button must stay focusable for a tooltip; colors from `--gfk-color-text-disabled` + `--gfk-color-neutral-subtle`; no hover |
-| Loading | Spinner replaces leading icon, label kept for width, `aria-busy="true"`, clicks ignored |
-| Toggle | `aria-pressed` + selected styling (for `gfk-button-toggle`) |
+States: hover/active tokens with no layout shift; focus only on `:focus-visible` (2px `--gfk-color-focus-ring`, 2px offset; + glow in dark); disabled via `aria-disabled` (stays focusable for tooltips); loading = spinner + `aria-busy`, width preserved; toggle = `aria-pressed`.
 
-CSS API (from `styles`):
+Rules: one `solid primary` per view; Cancel = `outline neutral`; primary action last (right); destructive = icon + explicit verb, `solid danger` only in confirmation dialogs.
+
 ```html
+<!-- CSS only -->
 <button class="gfk-btn gfk-btn--solid gfk-btn--primary gfk-btn--md">Save</button>
+<!-- Angular -->
+<button gfkButton variant="solid" intent="primary" [loading]="saving()">Save</button>
 ```
-Angular API (from `ngx`):
-```html
-<button gfkButton variant="solid" intent="primary" size="md" [loading]="saving()">Save</button>
-<a gfkButton variant="link" routerLink="/help">Help</a>
-```
-(Attribute selectors on native `button`/`a` keep native semantics and keyboard behaviour.)

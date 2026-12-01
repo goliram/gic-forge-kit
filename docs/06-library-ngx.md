@@ -19,7 +19,7 @@ libraries/ngx/
 │   │   ├── public-api.ts
 │   │   ├── button.ts
 │   │   ├── button.spec.ts
-│   │   └── button.stories.ts   # picked up by apps/docs
+│   │   └── (stories live in the gic-forge-kit-docs repo)
 │   ├── form-field/ …
 │   └── …
 └── tsconfig.lib.json / tsconfig.spec.json
@@ -33,8 +33,9 @@ libraries/ngx/
     "@angular/core": "^22.0.0",
     "@angular/common": "^22.0.0",
     "@angular/forms": "^22.0.0",
-    "@angular/cdk": "^22.0.0",          // if Q1 = yes
-    "@angular/aria": "^22.0.0",         // if Q1 = yes
+    "@angular/cdk": "^22.0.0",
+    "@angular/aria": "^22.0.0",
+    "@cds/core": "^6.0.0",              // optional (peerDependenciesMeta), only for the Clarity icon adapter
     "@gic-forge-kit/styles": "workspace:^",
     "@gic-forge-kit/js-utils": "workspace:^"
   },
@@ -90,13 +91,13 @@ Rules:
 
 ## Accessibility
 - Follow the WAI-ARIA Authoring Practices pattern for each widget; link it in the component's MDX.
-- Use `@angular/aria` (headless Listbox, Combobox, Menu, Tabs, Accordion, Tree, Grid, Toolbar) and `@angular/cdk` (Overlay, A11y: FocusTrap, LiveAnnouncer, FocusMonitor) as behaviour engines, **if Q1 is approved**. We style and wrap them; consumers never import them directly.
+- Use `@angular/aria` (headless Listbox, Combobox, Menu, Tabs, Accordion, Tree, Grid, Toolbar) and `@angular/cdk` (Overlay, A11y: FocusTrap, LiveAnnouncer, FocusMonitor) as behaviour engines (approved, ADR-0004). We style and wrap them; consumers never import them directly.
 - Every interactive story has a Storybook **play function** test for keyboard flows.
 
 ## Component backlog
 
 **Wave A – Actions & display (Phase 4)**
-Button, Icon button, Button group, Button toggle, Link, Icon (+ registry), Spinner, Badge, Tag/Chip (removable), Avatar (+ group), Divider, Card, Typography directives (`gfkHeading`, `gfkText`), Visually hidden.
+Button, Icon button, Button group, Button toggle, Link, Icon (+ registry & set adapters, doc 11), Theme toggle (light/dark), Spinner, Badge, Tag/Chip (removable), Avatar (+ group), Divider, Card, Typography directives (`gfkHeading`, `gfkText`), Visually hidden.
 
 **Wave B – Forms (Phase 5)**
 Form field (label, hint, error, prefix/suffix), Input, Textarea (auto-resize), Checkbox (+ indeterminate), Checkbox group, Radio group, Switch, Select (single/multi, listbox-based), Combobox/Autocomplete, Number input, Date picker (+ range – largest item, may slip to 1.1), Slider, File upload (dropzone), Search field.
@@ -105,7 +106,7 @@ Form field (label, hint, error, prefix/suffix), Input, Textarea (auto-resize), C
 Tooltip, Popover, Menu/Dropdown menu, Dialog (service + template API), Confirm dialog helper, Drawer/Side sheet, Toast (service), Alert/Inline message, Banner, Progress bar, Progress circle, Skeleton, Empty state.
 
 **Wave D – Navigation & data (Phase 6)**
-Tabs, Accordion, Breadcrumb, Pagination, Stepper, Side nav, Top app bar/Toolbar, App shell layout, Table (sort, selection, sticky header, empty/loading states), List, Tree (1.1).
+Tabs, Accordion, Breadcrumb, Pagination, Stepper, Side nav, Top app bar/Toolbar (translucent), App shell layout, Table (sort, selection, sticky header, empty/loading states), List, Tree (1.1).
 
 ## Testing
 - Unit: Angular CLI `unit-test` builder with **Vitest** (Angular's default in 22), `TestBed` + component harness pattern; `@testing-library/angular` allowed for user-centric tests.

@@ -6,10 +6,9 @@ The CSS framework. Usable on its own (plain HTML, server-rendered pages) and the
 
 ```
 libraries/styles/
-├── tokens/                     # DTCG JSON source
-│   ├── primitive/{color,typography,space,radius,shadow,motion,z}.json
-│   ├── semantic/{light,dark}.json
-│   └── component/button.json …
+├── gfk.config.json             # THE single source: brand, palettes, themes, type, shape (doc 03)
+├── gfk.config.schema.json      # VS Code autocomplete + validation
+├── tokens/                     # GENERATED from gfk.config.json (git-ignored)
 ├── style-dictionary.config.mjs
 ├── src/
 │   ├── gfk.scss                # full bundle entry
@@ -59,7 +58,7 @@ Everything we ship is inside a `gfk.*` layer. Unlayered app CSS therefore **alwa
 `@fontsource/noto-sans` is a **dependency** (it holds the font files). That is the only runtime dependency and it is CSS/font files only.
 
 ## Tooling
-- **Stylelint** with `stylelint-config-standard-scss` + custom rules: no hex/rgb outside `tokens/`, class names must start with `gfk-`, no `!important` except in utilities, no IDs.
+- **Stylelint** with `stylelint-config-standard-scss` + custom rules: no hex/rgb anywhere in `src/` (colours only via tokens), class names must start with `gfk-`, no `!important` except in utilities, no IDs.
 - **Lightning CSS** for minify/prefix (browserslist = Angular's supported browsers).
 - **Visual regression**: Storybook test-runner screenshots (or Playwright) for each component in light/dark – added in Phase 7.
 

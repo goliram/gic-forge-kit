@@ -17,6 +17,7 @@ gic-forge-kit/
 │   ├── autoinstallers/rush-prettier # prettier for git hooks
 │   └── git-hooks/                   # pre-commit, commit-msg
 ├── tools/
+│   ├── build-tokens/                # gfk.config.json → DTCG tokens (used by styles)
 │   ├── tsconfig/                    # @gic-forge-kit/tsconfig (private)
 │   ├── eslint-config/               # @gic-forge-kit/eslint-config (private)
 │   └── stylelint-config/            # @gic-forge-kit/stylelint-config (private)
@@ -25,12 +26,19 @@ gic-forge-kit/
 │   ├── js-utils/                    # @gic-forge-kit/js-utils
 │   └── ngx/                         # @gic-forge-kit/ngx
 ├── apps/
-│   ├── docs/                        # Storybook (private)
 │   └── playground/                  # small Angular app for manual testing (private)
 └── docs/                            # these planning docs, ADRs
 ```
 
-The starter template is a **separate Bitbucket repository** (`gic-forge-kit-starter`). It consumes the published packages from Nexus exactly like a real app, which catches packaging mistakes. See doc 08.
+## Repositories (all on Bitbucket, all built by Jenkins)
+
+| Repo | Contents | Consumes |
+|---|---|---|
+| `gic-forge-kit` | This monorepo: the three libraries, tooling, playground | – |
+| `gic-forge-kit-docs` | Storybook: foundations, components, patterns (doc 07) | published `@gic-forge-kit/*` (`latest` / `next`) |
+| `gic-forge-kit-starter` | Template app + init script + pm2 hosting (docs 08, 12) | published `@gic-forge-kit/*` |
+
+Docs and starter consume the packages from Nexus exactly like a real app, which catches packaging mistakes.
 
 ## Dependency graph
 
@@ -45,7 +53,7 @@ The starter template is a **separate Bitbucket repository** (`gic-forge-kit-star
    │ styles             │  │ js-utils               │
    └────────────────────┘  └────────────────────────┘
           ▲   (no dependency between these two)   ▲
-          └──────── apps/docs, apps/playground ───┘
+          └──────────── apps/playground ──────────┘
 ```
 
 Rules:
@@ -71,7 +79,6 @@ How: Angular components use `ViewEncapsulation.None` and only host bindings (`ho
 | styles | Style Dictionary (tokens) → Sass → Lightning CSS (minify, autoprefix) | `dist/css/*.css`, `dist/scss/**`, `dist/tokens/*.{js,d.ts,json}`, `dist/fonts.css` |
 | js-utils | tsup (esbuild) | ESM + `.d.ts`, one subpath per module, `sideEffects: false` |
 | ngx | ng-packagr via Angular CLI builder | Angular Package Format, one **secondary entry point per component** (`@gic-forge-kit/ngx/button`) |
-| docs | Storybook 10 Angular framework | static site `storybook-static/` |
 
 ## Runtime contract for consuming apps
 
@@ -81,7 +88,8 @@ import { provideGfk } from '@gic-forge-kit/ngx';
 
 export const appConfig: ApplicationConfig = {
   providers: [
-    provideGfk({ theme: 'system', density: 'comfortable' }),
+    provideGfk({ theme: 'light', density: 'comfortable' }),   // dark only by user choice
+    provideGfkIcons(withMaterialSymbols()),
   ],
 };
 ```

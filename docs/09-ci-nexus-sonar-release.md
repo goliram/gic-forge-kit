@@ -27,46 +27,89 @@
 - Quality gate: no new bugs/vulnerabilities, coverage on new code ≥ 85% (ngx) / 90% (js-utils), duplication < 3%.
 - SonarQube scans **our** code; Nexus IQ scans **dependencies**. Keeping `styles` and `js-utils` dependency-free keeps IQ findings concentrated in dev tooling.
 
-## Pipeline (Bitbucket Pipelines example)
+## Jenkins
 
-```yaml
-image: node:24
-definitions:
-  caches:
-    rush-pnpm: common/temp/pnpm-store
-  steps:
-    - step: &verify
-        name: Install, lint, test, build
-        caches: [rush-pnpm]
-        script:
-          - node common/scripts/install-run-rush.js install
-          - node common/scripts/install-run-rush.js change --verify   # PRs must have change files
-          - node common/scripts/install-run-rush.js lint
-          - node common/scripts/install-run-rush.js test
-          - node common/scripts/install-run-rush.js build
-        artifacts: [libraries/*/coverage/**, libraries/*/reports/**, apps/docs/storybook-static/**]
-    - step: &sonar
-        name: SonarQube
-        script:
-          - for p in styles js-utils ngx; do (cd libraries/$p && npx sonar-scanner); done
-pipelines:
-  pull-requests:
-    '**': [ { step: *verify }, { step: *sonar } ]
-  branches:
-    main:
-      - step: *verify
-      - step: *sonar
-      - step: { name: Deploy Storybook, script: [ "./tools/deploy-storybook.sh" ] }
-  custom:
-    release:
-      - step: *verify
-      - step:
-          name: Version & publish
-          script:
-            - node common/scripts/install-run-rush.js version --bump
-            - node common/scripts/install-run-rush.js publish --apply --publish --include-all --set-access-level restricted
-            - git push --follow-tags
+Three repos, three `Jenkinsfile`s, all **Multibranch Pipeline** jobs with the Bitbucket Branch Source plugin (PRs are built automatically).
+
+Jenkins prerequisites: NodeJS 24 tool (or a `node:24` Docker agent), SonarQube Scanner tool + `SonarQube` server configured, credentials `nexus-npm-auth` (secret text) and `deploy-ssh` (SSH key for VMs), plugins: Pipeline, Bitbucket Branch Source, SonarQube Scanner, SSH Agent.
+
+### 1. Monorepo `gic-forge-kit/Jenkinsfile`
+
+```groovy
+pipeline {
+  agent { label 'linux-node' }
+  tools { nodejs 'node-24' }
+  options { timestamps(); disableConcurrentBuilds(); buildDiscarder(logRotator(numToKeepStr: '30')) }
+  parameters { booleanParam(name: 'RELEASE', defaultValue: false, description: 'Version, publish and tag a release (main only)') }
+  environment {
+    RUSH = 'node common/scripts/install-run-rush.js'
+    PNPM_STORE = "${env.HOME}/.rush-pnpm-store"          // persists between builds on the agent
+  }
+  stages {
+    stage('Install') {
+      steps {
+        withCredentials([string(credentialsId: 'nexus-npm-auth', variable: 'NEXUS_NPM_AUTH')]) {
+          sh "$RUSH install --max-install-attempts 3"
+        }
+      }
+    }
+    stage('Change files') {
+      when { changeRequest() }
+      steps { sh "git fetch origin ${env.CHANGE_TARGET}:${env.CHANGE_TARGET} && $RUSH change --verify --target-branch ${env.CHANGE_TARGET}" }
+    }
+    stage('Lint')  { steps { sh "$RUSH lint" } }
+    stage('Test')  { steps { sh "$RUSH test" } }
+    stage('Build') { steps { sh "$RUSH build" } }
+    stage('SonarQube') {
+      steps {
+        script {
+          def scanner = tool 'SonarScanner'
+          ['styles', 'js-utils', 'ngx'].each { p ->
+            dir("libraries/${p}") { withSonarQubeEnv('SonarQube') { sh "${scanner}/bin/sonar-scanner" } }
+          }
+        }
+        timeout(time: 10, unit: 'MINUTES') { waitForQualityGate abortPipeline: true }
+      }
+    }
+    stage('Publish next') {
+      when { allOf { branch 'main'; not { expression { params.RELEASE } } } }
+      steps {
+        withCredentials([string(credentialsId: 'nexus-npm-auth', variable: 'NEXUS_NPM_AUTH')]) {
+          sh "$RUSH publish --publish --include-all --prerelease-name next.${env.BUILD_NUMBER} --tag next"
+        }
+      }
+    }
+    stage('Release') {
+      when { allOf { branch 'main'; expression { params.RELEASE } } }
+      steps {
+        input message: 'Publish a new release of @gic-forge-kit/* to Nexus?'
+        withCredentials([string(credentialsId: 'nexus-npm-auth', variable: 'NEXUS_NPM_AUTH')]) {
+          sh "$RUSH version --bump"
+          sh "$RUSH publish --apply --publish --include-all"
+          sh 'git push origin HEAD:main --follow-tags'
+        }
+      }
+    }
+  }
+  post {
+    always { junit allowEmptyResults: true, testResults: '**/reports/junit*.xml'
+             archiveArtifacts allowEmptyArchive: true, artifacts: 'libraries/*/coverage/lcov.info' }
+  }
+}
 ```
+(Confirm the exact `rush publish` prerelease flags against the Rush version pinned in `rush.json` during Phase 0.)
+
+### 2. Docs repo `gic-forge-kit-docs/Jenkinsfile`
+Stages: Install (Nexus) → Storybook tests (`test-storybook`, a11y + play functions) → `build-storybook` → Deploy:
+- branch `next` → deploy as `next-<date>.<build>` and move the `next` symlink;
+- tag `v*` (created when the docs repo bumps to a new release) → deploy as `<version>`, add `v<version>` symlink, move `latest`;
+- deploy = `sshagent(['deploy-ssh'])` + `rsync -az storybook-static/ deploy@docs-vm:/opt/gfk-docs/releases/<ver>/` + symlink swap + `pm2 reload gfk-docs`.
+
+### 3. Starter / app `Jenkinsfile` (copied into every new project)
+Stages: Install → Lint → Test (lcov) → SonarQube + quality gate → Build → `npm run package` (tgz artifact, archived; optionally uploaded to a Nexus raw repo) →
+- **Deploy DEV** automatically on `develop`/`main`,
+- **Deploy UAT** and **Deploy PROD** behind `input` approval steps,
+each running the steps in doc 12 over `sshagent` and finishing with a `/health` smoke test; on failure the stage rolls the symlink back and reloads pm2.
 
 ## Release flow
 1. Every PR touching a published package runs `rush change` → change file in `common/changes/` (major/minor/patch + description).

@@ -10,8 +10,10 @@ An in-house UI framework built from scratch. It ships as three libraries:
 
 Alongside them:
 
-- **Docs site**: Storybook with component docs, foundations (colors, type, spacing) and **Patterns** (screens built from several components).
-- **Starter template**: a Bitbucket repo developers clone, with an `init` script that asks for project name and description and rewrites the project.
+- **Docs site** (separate repo `gic-forge-kit-docs`): Storybook with foundations, component docs and **Patterns** (screens built from several components), hosted on a Linux VM with pm2.
+- **Starter template** (separate repo `gic-forge-kit-starter`): Angular app developers clone; `npm run init` asks for name/description and rewrites the project; served as an SPA by pm2.
+
+Design: Noto Sans, 14px base, Apple-style light theme (default), neon eye-comfort dark theme by choice, org colours red `#CC0000` / black / slate – **all from one file, `libraries/styles/gfk.config.json`**. Icons: Material Symbols SVG, pluggable (e.g. Clarity). CI: Jenkins. Registry: Nexus. Quality: SonarQube.
 
 > Status: **planning**. Nothing is scaffolded yet. Start with [docs/00-plan-and-roadmap.md](docs/00-plan-and-roadmap.md).
 
@@ -26,10 +28,12 @@ Alongside them:
 | [04 – @gic-forge-kit/styles](docs/04-library-styles.md) | CSS framework structure and rules |
 | [05 – @gic-forge-kit/js-utils](docs/05-library-js-utils.md) | Utility modules and API rules |
 | [06 – @gic-forge-kit/ngx](docs/06-library-ngx.md) | Angular component standards and component backlog |
-| [07 – Storybook & Patterns](docs/07-storybook-and-patterns.md) | Docs site structure, story conventions, pattern docs |
+| [07 – Storybook & Patterns](docs/07-storybook-and-patterns.md) | Separate docs repo, versioned hosting, pattern docs |
 | [08 – Starter template & init CLI](docs/08-starter-template-and-cli.md) | Template repo, CLI vs shell script decision |
-| [09 – CI, Nexus, SonarQube, releases](docs/09-ci-nexus-sonar-release.md) | Pipelines, quality gates, publishing |
+| [09 – CI, Nexus, SonarQube, releases](docs/09-ci-nexus-sonar-release.md) | Jenkins pipelines, quality gates, publishing |
 | [10 – Conventions](docs/10-conventions.md) | Naming, commits, code style, a11y checklist |
+| [11 – Icons](docs/11-icons.md) | Material Symbols default, pluggable icon sets (Clarity) |
+| [12 – Hosting with pm2](docs/12-hosting-with-pm2.md) | Express SPA server, ecosystem file, VM deploy & rollback |
 | [adr/](docs/adr/) | Architecture decision records |
 
 ## Pinned baseline (checked 2026-12-01)
@@ -46,5 +50,8 @@ Alongside them:
 | Sass | 1.108.x |
 | tsup | 9.x |
 | Font | Noto Sans via `@fontsource/noto-sans` 5.x (self-hosted) |
+| Icons | `@material-symbols/svg-400` 0.49.x; optional `@cds/core` 6.x (Clarity) |
+| Server (starter) | Express 5.3, helmet 8, compression 1.8, http-proxy-middleware 4 |
+| pm2 | 7.1.x – installed globally on VMs only (AGPL-3.0) |
 
 TypeScript: use whatever range Angular 22 declares, not simply the latest (TS 7 is out; confirm Angular support before moving).

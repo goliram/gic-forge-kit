@@ -1,80 +1,73 @@
-# 07 – Storybook & Pattern documentation
+# 07 – Storybook & Pattern documentation (separate repo)
 
-`apps/docs` is a Storybook 10 (`@storybook/angular`) project and the single documentation site for all three packages.
+Storybook lives in its **own Bitbucket repository: `gic-forge-kit-docs`**, and is hosted on a Linux VM. It documents all three packages and the multi-component patterns.
 
-## Sidebar structure
+## Why a separate repo works, and how we keep it in sync
 
-```
-Getting started
-  ├─ Introduction
-  ├─ Installation (Nexus .npmrc, packages, angular.json styles)
-  ├─ Theming & dark mode
-  ├─ Using styles without Angular
-  └─ Changelog                        ← generated from Rush CHANGELOG.md files
-Foundations
-  ├─ Colors (live swatches from tokens.json, contrast badges)
-  ├─ Typography (Noto Sans, type scale, 14px base)
-  ├─ Spacing, Radius, Shadows, Z-index, Motion
-  ├─ Icons
-  └─ Accessibility principles
-Components
-  ├─ Actions / Button, Icon button, …
-  ├─ Forms / …
-  ├─ Overlays / …
-  ├─ Feedback / …
-  ├─ Navigation / …
-  └─ Data display / …
-Patterns
-  ├─ Forms / Login, Registration with validation, Multi-step form (stepper)
-  ├─ Feedback / Confirm destructive action, Toast after save, Inline vs page errors
-  ├─ Data / Filterable data table (search + select filters + table + pagination + empty state)
-  ├─ Layout / App shell (top bar + side nav + breadcrumb + content), Settings page, Dashboard cards
-  └─ Navigation / Master-detail with drawer
-Utilities (js-utils)
-  └─ one MDX page per module, generated from TSDoc examples
-```
+| Concern | Solution |
+|---|---|
+| Docs must match released code | Docs repo depends on **published** `@gic-forge-kit/*` from Nexus, exact version pinned. What you read is what you install. |
+| Seeing unreleased work | Monorepo `main` publishes a prerelease on every merge (`x.y.z-next.<build>`, dist-tag `next`). Docs repo branch `next` tracks it and deploys to `/next/`. |
+| Writing stories while building a component | `npm run link:local -- ../gic-forge-kit` in the docs repo points the packages at the monorepo's `dist/` folders (pnpm/npm overrides with `file:`); revert with `npm run link:reset`. |
+| Docs per version | Each release is deployed to `/v<version>/`; `/latest/` and `/next/` are symlinks. A toolbar version switcher links between them. |
+| Component author forgets docs | Monorepo Definition of Done requires a linked docs-repo PR; reviewers check both. |
 
-## Setup
-- `apps/docs/.storybook/main.ts`: stories globs `../../../libraries/ngx/src/**/*.stories.ts`, `../src/**/*.mdx`, `../src/**/*.stories.ts`.
-- Addons: `@storybook/addon-docs`, `@storybook/addon-a11y`, `@storybook/addon-vitest` (interaction tests in CI), `@storybook/addon-themes` (toolbar switch for `data-gfk-theme` and `data-gfk-density`).
-- `preview.ts` loads `@gic-forge-kit/styles/fonts.css` and `gfk.css`, sets `provideGfk()` via `applicationConfig` decorator.
-- Builds against **workspace sources**, so docs always show the code in the PR.
+The monorepo keeps **unit tests** and `apps/playground` (a small Angular app for manual testing); all stories, MDX and patterns live in the docs repo.
 
-## Component doc template (MDX)
-
-Each component has `Button.mdx` with fixed sections:
-1. **Overview** – one paragraph + primary story
-2. **When to use / When not to use**
-3. **Anatomy** – labelled diagram
-4. **Variants, intents, sizes, states** – stories
-5. **Usage guidelines** – do / don't pairs
-6. **Accessibility** – keyboard table, ARIA, APG link
-7. **API** – `<ArgTypes />` generated from Compodoc/signal inputs
-8. **CSS-only usage** – the same component in plain HTML with `gfk-` classes
-
-## Pattern doc template
-
-Patterns are compositions; they show *how components work together* and encode UX decisions.
+## Repo layout
 
 ```
-apps/docs/src/patterns/forms/login/
-├── login.pattern.mdx            # the doc
-├── login.pattern.stories.ts     # live examples
-└── login-pattern.ts             # demo standalone component (realistic, not production)
+gic-forge-kit-docs/
+├── .storybook/
+│   ├── main.ts            # framework @storybook/angular, addons
+│   ├── preview.ts         # loads fonts.css + gfk.css, provideGfk(), theme toolbar
+│   ├── manager.ts         # GIC branding, version switcher
+│   └── theme.ts           # Storybook UI theme built from tokens.json
+├── src/
+│   ├── getting-started/   # Introduction, Installation (Nexus .npmrc), Theming, CSS-only usage, Icons, Changelog
+│   ├── foundations/       # Colors (live from tokens.json + contrast badges), Typography, Spacing, Radius, Shadows, Motion, Icons gallery
+│   ├── components/<category>/<component>/{component.mdx, component.stories.ts}
+│   ├── patterns/<area>/<pattern>/{pattern.mdx, pattern.stories.ts, demo.ts}
+│   └── utilities/         # js-utils module pages (examples from TSDoc)
+├── server/                # same tiny static server as the starter (see doc 12)
+├── ecosystem.config.cjs   # pm2
+├── angular.json, package.json, .npmrc (Nexus), Jenkinsfile
+└── README.md
 ```
 
-Sections:
-1. **Problem** – what user need this solves
-2. **Live example** – full-width story, light/dark
-3. **Components used** – linked list (Form field, Input, Checkbox, Button, Alert)
-4. **Behaviour** – validation timing (on blur, then on change), loading state, error placement, focus management (focus first invalid field on submit, return focus after dialog close)
-5. **Variations** – e.g. with SSO button, with remember-me
-6. **Accessibility** – the end-to-end keyboard/screen-reader flow
-7. **Code** – copyable source (`parameters.docs.source`)
-8. **Do / Don't**
+## Storybook setup
+- Storybook 10.6 with `@storybook/angular`; addons: `@storybook/addon-docs`, `@storybook/addon-a11y`, `@storybook/addon-vitest` (play-function tests in CI), `@storybook/addon-themes` (toolbar: light/dark, comfortable/compact).
+- Compodoc generates the API tables from the published package's types.
+- Light theme is the default in every story, matching the product default.
 
-Each pattern story has a **play function** that drives the full flow (fill → submit → assert error/success), so patterns are also integration tests of the components.
+## Sidebar
+```
+Getting started · Foundations · Components (Actions, Forms, Overlays, Feedback, Navigation, Data display) · Patterns · Utilities
+```
 
-## Publishing
-- CI builds `storybook-static/` on `main` and deploys to the internal static host (Q5).
-- PR builds attach the static build as an artifact for review.
+## Component page template (MDX)
+1. Overview + primary story  2. When to use / not  3. Anatomy  4. Variants, intents, sizes, states  5. Do / Don't  6. Accessibility (keyboard table, ARIA, APG link)  7. API (`<ArgTypes />`)  8. CSS-only usage
+
+## Patterns (multi-component)
+| Area | Patterns |
+|---|---|
+| Forms | Login, Registration with validation, Multi-step form (stepper), Inline edit |
+| Feedback | Confirm destructive action, Toast after save, Page vs inline errors, Loading & skeletons |
+| Data | Filterable data table (search + filters + table + pagination + empty state), Bulk actions |
+| Layout | App shell (translucent top bar + side nav + breadcrumb), Settings page, Dashboard cards |
+| Navigation | Master–detail with drawer, Tabs with routed content |
+
+Pattern page sections: Problem · Live example (light/dark) · Components used (links) · Behaviour (validation timing, loading, focus management) · Variations · Accessibility flow · Copyable code · Do/Don't.
+Each pattern has a **play function** driving the whole flow, so patterns double as integration tests.
+
+## Build & hosting
+- `npm run build-storybook` → `storybook-static/` (plain static files).
+- Hosted on a Linux VM with **pm2**, using the same static server as the apps (doc 12), so ops has one model for everything. Versioned folders on the VM:
+  ```
+  /opt/gfk-docs/releases/1.2.0/  1.3.0/  next-2026-12-01.42/
+  /opt/gfk-docs/site/v1.2.0 → ../releases/1.2.0     (one symlink per version)
+  /opt/gfk-docs/site/latest → ../releases/1.3.0
+  /opt/gfk-docs/site/next   → ../releases/next-…
+  ```
+  The server serves `/opt/gfk-docs/site` with directory routing; `/` redirects to `/latest/`.
+- Jenkins pipeline: see doc 09.
