@@ -1,0 +1,50 @@
+# GIC Forge Kit
+
+An in-house UI framework built from scratch. It ships as three libraries:
+
+| Package | What it is | Depends on |
+|---|---|---|
+| `@gic-forge-kit/styles` | CSS framework: design tokens, themes, reset, typography, component CSS, a few utilities. Works without Angular. | nothing |
+| `@gic-forge-kit/js-utils` | Framework-agnostic TypeScript helpers: DOM, a11y, keyboard, formatting, theme switching. | nothing |
+| `@gic-forge-kit/ngx` | Angular component library (standalone, signals, OnPush). | `styles`, `js-utils` (peer deps) |
+
+Alongside them:
+
+- **Docs site**: Storybook with component docs, foundations (colors, type, spacing) and **Patterns** (screens built from several components).
+- **Starter template**: a Bitbucket repo developers clone, with an `init` script that asks for project name and description and rewrites the project.
+
+> Status: **planning**. Nothing is scaffolded yet. Start with [docs/00-plan-and-roadmap.md](docs/00-plan-and-roadmap.md).
+
+## Documentation map
+
+| Doc | Covers |
+|---|---|
+| [00 – Plan & roadmap](docs/00-plan-and-roadmap.md) | Phases, deliverables, definition of done |
+| [01 – Architecture](docs/01-architecture.md) | Repo layout, package boundaries, build pipeline |
+| [02 – Monorepo tooling (Rush)](docs/02-monorepo-rush.md) | Why Rush, setup, daily commands, Nexus config |
+| [03 – Design tokens & theming](docs/03-design-tokens-and-theming.md) | Colors, typography (Noto Sans, 14px), spacing, themes, button standards |
+| [04 – @gic-forge-kit/styles](docs/04-library-styles.md) | CSS framework structure and rules |
+| [05 – @gic-forge-kit/js-utils](docs/05-library-js-utils.md) | Utility modules and API rules |
+| [06 – @gic-forge-kit/ngx](docs/06-library-ngx.md) | Angular component standards and component backlog |
+| [07 – Storybook & Patterns](docs/07-storybook-and-patterns.md) | Docs site structure, story conventions, pattern docs |
+| [08 – Starter template & init CLI](docs/08-starter-template-and-cli.md) | Template repo, CLI vs shell script decision |
+| [09 – CI, Nexus, SonarQube, releases](docs/09-ci-nexus-sonar-release.md) | Pipelines, quality gates, publishing |
+| [10 – Conventions](docs/10-conventions.md) | Naming, commits, code style, a11y checklist |
+| [adr/](docs/adr/) | Architecture decision records |
+
+## Pinned baseline (checked 2026-12-01)
+
+| Tool | Version |
+|---|---|
+| Node.js | 24 LTS (Angular 22 supports `^22.22.3 \|\| ^24.15.0 \|\| >=26`) |
+| Angular / CLI / CDK / Aria | 22.3.x |
+| ng-packagr | 22.3.x |
+| Rush | 5.182.x, with pnpm as the package manager |
+| Storybook | 10.6.x (`@storybook/angular`) |
+| Vitest | 5.x |
+| Style Dictionary | 5.x |
+| Sass | 1.108.x |
+| tsup | 9.x |
+| Font | Noto Sans via `@fontsource/noto-sans` 5.x (self-hosted) |
+
+TypeScript: use whatever range Angular 22 declares, not simply the latest (TS 7 is out; confirm Angular support before moving).
