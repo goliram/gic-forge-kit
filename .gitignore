@@ -130,3 +130,4 @@ out-tsc/
 storybook-static/
 libraries/styles/src/generated/
 dist-packages/
+release-bundle/
