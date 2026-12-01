@@ -4,18 +4,18 @@ Everything visual is a token, and **every token comes from one file**:
 
 > **`libraries/styles/gfk.config.json`** – the only file you edit to change brand colours, intents, themes, font, base size, radius or density.
 
-A build step turns it into CSS custom properties, SCSS, TypeScript and JSON. Components never contain raw hex values, pixel font sizes or magic spacing.
+`rushx build` in `libraries/styles` turns it into CSS custom properties, SCSS, TypeScript and JSON. Components never contain raw hex values, pixel font sizes or magic spacing.
 
 ```
-gfk.config.json ──► tools/build-tokens.mjs ──► tokens/*.json (DTCG, generated, git-ignored)
-                     (expands seeds into          │
-                      50–950 scales, OKLCH)       ▼
-                                           Style Dictionary 5
+gfk.config.json ──► libraries/styles/scripts/build-tokens.mjs   (zero dependencies, ADR-0009)
+                     • expands seeds into 50–950 scales (OKLCH)
+                     • derives hover/active/subtle/border/text per intent
+                     • fails the build on any WCAG AA contrast miss
                                                   │
               ┌───────────────┬───────────────────┼────────────────┐
               ▼               ▼                   ▼                ▼
       dist/css/tokens.css  dist/scss/_tokens  dist/tokens/index.js  dist/tokens/tokens.json
-      (:root + themes)     (Sass maps)        (+ .d.ts)             (Figma / docs swatches)
+      (:root + themes)     (src/generated)    (+ .d.ts)             (Figma / docs swatches)
 ```
 
 ## Design direction
@@ -114,6 +114,7 @@ Both themes are checked automatically: every text/surface pair and every fill/on
 
   // 5. Shape, depth, density, motion
   "shape":   { "radius": { "sm": 6, "md": 8, "lg": 12, "xl": 18, "full": 9999 }, "buttonShape": "rounded" }, // or "pill"
+  "layout":  { "navRailWidth": 88, "appBarHeight": 56, "bottomNavHeight": 64, "mobileBreakpoint": "md" },
   "density": { "default": "comfortable", "controlHeights": { "sm": 28, "md": 36, "lg": 44 }, "compactDelta": -4 },
   "motion":  { "fast": 120, "normal": 200, "slow": 320, "easing": "cubic-bezier(0.25, 0.1, 0.25, 1)" },
   "effects": { "translucentBlurPx": 20, "shadowStyle": "soft" }

@@ -15,7 +15,40 @@ Alongside them:
 
 Design: Noto Sans, 14px base, Apple-style light theme (default), neon eye-comfort dark theme by choice, primary blue, org red `#CC0000` as brand accent, black / slate – **all from one file, `libraries/styles/gfk.config.json`**. Icons: Material Symbols SVG, pluggable (e.g. Clarity). CI: Jenkins. Registry: **JFrog Artifactory only** (npm installs, library publishing, app releases, docs builds). Quality: SonarQube.
 
-> Status: **planning**. Nothing is scaffolded yet. Start with [docs/00-plan-and-roadmap.md](docs/00-plan-and-roadmap.md).
+> Status: **v0.1 implemented – trial on GitHub.** Libraries, docs site and starter template are built and tested. See [docs/13-trial-and-move-to-org.md](docs/13-trial-and-move-to-org.md) for moving to the organisation (JFrog, Jenkins, Linux VM).
+
+## Quick start (this monorepo)
+
+```bash
+npm install -g @microsoft/rush
+rush install            # installs everything (pnpm, one lockfile)
+rush build              # tokens → styles → js-utils → ngx → playground
+rush test               # styles (node:test), js-utils (Vitest), ngx (Vitest via Angular CLI)
+cd apps/playground && npx ng serve     # http://localhost:4200 – every component, light/dark, mobile
+```
+
+Create installable packages (used by the docs and starter repos until the packages are on a registry):
+
+```bash
+rush publish --pack --include-all --publish --release-folder dist-packages
+```
+
+Change the brand, colours, font size or layout: edit `libraries/styles/gfk.config.json`, then `rush build`.
+
+## Repositories
+
+| Repo | What | Trial hosting |
+|---|---|---|
+| `gic-forge-kit` (this) | The three libraries + playground | GitHub Actions CI, tarballs as build artifacts |
+| `gic-forge-kit-docs` | Storybook: foundations, CSS, components, data table reference, patterns, js-utils | GitHub Pages |
+| `gic-forge-kit-starter` | Template app: `npm run init`, pm2 `ecosystem.config.cjs`, production server | GitHub template repository |
+
+## What is in the box
+
+- **Tokens** from one config file, OKLCH palette generation, WCAG AA contrast check at build time, light (Apple-style) + dark (neon) themes, compact density.
+- **CSS framework**: reset, Noto Sans typography (14px base), buttons, forms, table + data table, cards, alerts, toasts, dialogs (bottom sheet on mobile), menus, tabs, navigation rail (bottom bar on mobile), app shell, utilities – all in `@layer gfk.*`.
+- **js-utils**: a11y, dom, keyboard, theme, color, format, events, object, string, storage, svg, validation (98% line coverage).
+- **ngx** (19 entry points): core (`provideGfk`, theme, breakpoints, icons with Material Symbols / Clarity / custom sets), button, badge/tag, avatar, card, alert, empty-state, progress/skeleton, spinner, form-field, checkbox/switch/radio, tabs (@angular/aria), dialog + confirm, menu, tooltip, toast, pagination, **data table** (search, sort, filters, pagination, selection, column menu, CSV export, server-side mode, mobile cards, persisted state), layout (shell, app bar, nav rail, page header, breadcrumb, theme toggle).
 
 ## Documentation map
 
@@ -34,6 +67,7 @@ Design: Noto Sans, 14px base, Apple-style light theme (default), neon eye-comfor
 | [10 – Conventions](docs/10-conventions.md) | Naming, commits, code style, a11y checklist |
 | [11 – Icons](docs/11-icons.md) | Material Symbols default, pluggable icon sets (Clarity) |
 | [12 – Hosting with pm2](docs/12-hosting-with-pm2.md) | Express SPA server, ecosystem file, VM deploy & rollback |
+| [13 – Trial and move to org](docs/13-trial-and-move-to-org.md) | GitHub trial setup and the exact changes for JFrog / Jenkins / VM |
 | [adr/](docs/adr/) | Architecture decision records |
 
 ## Pinned baseline (checked 2026-12-01)
@@ -46,7 +80,7 @@ Design: Noto Sans, 14px base, Apple-style light theme (default), neon eye-comfor
 | Rush | 5.182.x, with pnpm as the package manager |
 | Storybook | 10.6.x (`@storybook/angular`) |
 | Vitest | 5.x |
-| Style Dictionary | 5.x |
+| Token build | own zero-dependency script (`libraries/styles/scripts/build-tokens.mjs`) – see ADR-0009 |
 | Sass | 1.108.x |
 | tsup | 9.x |
 | Font | Noto Sans via `@fontsource/noto-sans` 5.x (self-hosted) |

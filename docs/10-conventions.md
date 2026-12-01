@@ -37,7 +37,7 @@
 - `CLAUDE.md` at the repo root holds the hard rules; keep it short and current.
 - Suggested first prompts, in order:
   1. "Scaffold Phase 0 per docs/02-monorepo-rush.md" (Rush init, tools/*, empty packages, CI skeleton)
-  2. "Implement Phase 1 tokens per docs/03" (gfk.config.json + schema, build-tokens, Style Dictionary, contrast test)
+  2. "Implement Phase 1 tokens per docs/03" (gfk.config.json + schema, build-tokens, contrast test)
   3. "Implement styles base + button CSS per docs/04 and the button standard in docs/03"
   4. "Implement js-utils modules per docs/05"
   5. "Set up libraries/ngx workspace, icon registry (docs/11) and GfkButton per docs/06"

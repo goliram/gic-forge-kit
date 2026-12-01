@@ -37,7 +37,7 @@ export interface GfkIconSet {
 ```
 - `GfkIconRegistry` holds sets, caches resolved SVGs, de-duplicates in-flight requests, and runs every SVG through `sanitizeSvg()` from `js-utils` (removes `<script>`, `on*` attributes, `foreignObject`, external `href`s) before it is inserted.
 - **Two ways to load Material Symbols**, both supported:
-  1. **On demand (default)** – the starter's `angular.json` copies the package's SVG folder to `/assets/gfk-icons/material/` (assets glob); icons are fetched once with `HttpClient` and cached. Zero bundle cost, works for any icon name.
+  1. **On demand (default)** – the starter's `angular.json` copies the package's SVG folder to `assets/gfk-icons/material/outlined/` (fetched relative to `<base href>`, so sub-path deployments work) (assets glob); icons are fetched once with `HttpClient` and cached. Zero bundle cost, works for any icon name.
   2. **Bundled** – for icons needed at first paint: `angular.json` `"loader": { ".svg": "text" }`, then `import home from '@material-symbols/svg-400/outlined/home.svg'` and `withIconLiterals('material', { home })`.
 - **Adapters** live in secondary entry points (`@gic-forge-kit/ngx/icon/clarity`) so apps that don't use Clarity never install it; `@cds/core` is an *optional* peer dependency.
 

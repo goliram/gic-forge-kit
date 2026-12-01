@@ -8,13 +8,15 @@ The CSS framework. Usable on its own (plain HTML, server-rendered pages) and the
 libraries/styles/
 ├── gfk.config.json             # THE single source: brand, palettes, themes, type, shape (doc 03)
 ├── gfk.config.schema.json      # VS Code autocomplete + validation
-├── tokens/                     # GENERATED from gfk.config.json (git-ignored)
+├── scripts/build-tokens.mjs    # config → tokens + contrast check;  scripts/build-css.mjs → dist/css
+├── test/                       # node:test checks on the generated tokens
 ├── style-dictionary.config.mjs
 ├── src/
 │   ├── gfk.scss                # full bundle entry
 │   ├── _layers.scss            # @layer order declaration
 │   ├── base/                   # reset, root, typography, focus, reduced-motion
-│   ├── components/             # _button.scss, _input.scss, _card.scss …
+│   ├── generated/_tokens.scss  # GENERATED (git-ignored): breakpoints, intents, control heights
+│   ├── components/             # _button, _display, _forms, _feedback, _overlays, _navigation, _table
 │   ├── utilities/              # spacing, display/flex/grid, text, visually-hidden
 │   └── mixins/                 # breakpoints, focus-ring, truncate, (public SCSS API)
 ├── fonts/fonts.css, fonts-google-cdn.css

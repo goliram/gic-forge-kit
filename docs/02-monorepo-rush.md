@@ -19,18 +19,17 @@ Edit `rush.json`:
 ```jsonc
 {
   "rushVersion": "5.182.1",
-  "pnpmVersion": "<pnpm 10/11 version Rush currently supports>",
-  "nodeSupportedVersionRange": ">=24.15.0 <25.0.0",
+  "pnpmVersion": "9.15.9",
+  "nodeSupportedVersionRange": ">=22.22.3 <23.0.0 || >=24.15.0 <25.0.0",
   "projectFolderMinDepth": 2,
   "projectFolderMaxDepth": 2,
   "projects": [
-    { "packageName": "@gic-forge-kit/build-tokens",      "projectFolder": "tools/build-tokens" },
     { "packageName": "@gic-forge-kit/tsconfig",          "projectFolder": "tools/tsconfig" },
     { "packageName": "@gic-forge-kit/eslint-config",     "projectFolder": "tools/eslint-config" },
     { "packageName": "@gic-forge-kit/stylelint-config",  "projectFolder": "tools/stylelint-config" },
     { "packageName": "@gic-forge-kit/styles",   "projectFolder": "libraries/styles",   "versionPolicyName": "forge-kit" },
     { "packageName": "@gic-forge-kit/js-utils", "projectFolder": "libraries/js-utils", "versionPolicyName": "forge-kit" },
-    { "packageName": "@gic-forge-kit/ngx",      "projectFolder": "libraries/ngx",      "versionPolicyName": "forge-kit" },
+    { "packageName": "@gic-forge-kit/ngx",      "projectFolder": "libraries/ngx",      "versionPolicyName": "forge-kit", "publishFolder": "dist" },
     { "packageName": "gfk-playground",  "projectFolder": "apps/playground" }
   ]
 }
@@ -68,7 +67,7 @@ strict-ssl=true
 ```
 Never commit tokens; CI injects `JFROG_NPM_TOKEN`. Developers create a personal identity token in JFrog and put it in their user-level `~/.npmrc` (`jf npm-config` or the "Set Me Up" snippet in the JFrog UI).
 
-`common/config/rush/command-line.json` – phased commands so `test` and `lint` run in dependency order and are cacheable:
+`common/config/rush/command-line.json` – as implemented, `test` and `lint` are simple **bulk** commands (run `rush build` first). Phased commands (below) are the upgrade path when the build cache is turned on:
 ```jsonc
 {
   "phases": [

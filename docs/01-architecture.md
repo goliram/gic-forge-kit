@@ -17,7 +17,6 @@ gic-forge-kit/
 │   ├── autoinstallers/rush-prettier # prettier for git hooks
 │   └── git-hooks/                   # pre-commit, commit-msg
 ├── tools/
-│   ├── build-tokens/                # gfk.config.json → DTCG tokens (used by styles)
 │   ├── tsconfig/                    # @gic-forge-kit/tsconfig (private)
 │   ├── eslint-config/               # @gic-forge-kit/eslint-config (private)
 │   └── stylelint-config/            # @gic-forge-kit/stylelint-config (private)
@@ -76,9 +75,9 @@ How: Angular components use `ViewEncapsulation.None` and only host bindings (`ho
 
 | Package | Builder | Output |
 |---|---|---|
-| styles | Style Dictionary (tokens) → Sass → Lightning CSS (minify, autoprefix) | `dist/css/*.css`, `dist/scss/**`, `dist/tokens/*.{js,d.ts,json}`, `dist/fonts.css` |
+| styles | `scripts/build-tokens.mjs` (config → tokens, contrast check) → Sass (`scripts/build-css.mjs`) | `dist/css/*.css`, `src/**` (SCSS API), `dist/tokens/*.{js,d.ts,json}`, `dist/fonts/*.css` |
 | js-utils | tsup (esbuild) | ESM + `.d.ts`, one subpath per module, `sideEffects: false` |
-| ngx | ng-packagr via Angular CLI builder | Angular Package Format, one **secondary entry point per component** (`@gic-forge-kit/ngx/button`) |
+| ngx | ng-packagr via Angular CLI builder (`publishFolder: dist`) | Angular Package Format; core in `src/`, one **secondary entry point per folder** at the package root (`button/` → `@gic-forge-kit/ngx/button`) |
 
 ## Runtime contract for consuming apps
 
