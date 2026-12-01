@@ -1,0 +1,23 @@
+{
+  "extends": "../../tools/tsconfig/tsconfig.base.json",
+  "compileOnSave": false,
+  "compilerOptions": {
+    "experimentalDecorators": true,
+    "importHelpers": true,
+    "noPropertyAccessFromIndexSignature": false,
+    "outDir": "./dist/out-tsc",
+    "paths": {
+      "@gic-forge-kit/ngx": [
+        "../../libraries/ngx/dist"
+      ],
+      "@gic-forge-kit/ngx/*": [
+        "../../libraries/ngx/dist/*"
+      ]
+    }
+  },
+  "angularCompilerOptions": {
+    "strictInjectionParameters": true,
+    "strictInputAccessModifiers": true,
+    "strictTemplates": true
+  }
+}

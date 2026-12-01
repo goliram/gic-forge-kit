@@ -153,7 +153,7 @@ export class GfkPageHeader {
   selector: 'gfk-theme-toggle',
   imports: [GfkIcon],
   template: `
-    <button type="button" class="gfk-btn gfk-btn--ghost gfk-btn--neutral gfk-btn--md gfk-btn--icon-only" [attr.aria-label]="label()" [attr.aria-pressed]="theme.isDark()" (click)="theme.toggleTheme()">
+    <button type="button" class="gfk-btn gfk-btn--ghost gfk-btn--neutral gfk-btn--md gfk-btn--icon-only" [attr.aria-label]="theme.isDark() ? lightLabel() : darkLabel()" [attr.title]="theme.isDark() ? lightLabel() : darkLabel()" (click)="theme.toggleTheme()">
       <gfk-icon [name]="icon()" />
     </button>
   `,
@@ -162,7 +162,8 @@ export class GfkPageHeader {
 })
 export class GfkThemeToggle {
   protected readonly theme = inject(GfkThemeService);
-  readonly label = input('Dark mode');
+  readonly darkLabel = input('Switch to dark mode');
+  readonly lightLabel = input('Switch to light mode');
   protected readonly icon = computed(() => (this.theme.isDark() ? 'gfk:light-mode' : 'gfk:dark-mode'));
 }
 

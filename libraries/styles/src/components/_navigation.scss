@@ -2,7 +2,9 @@
 
 @layer gfk.components {
   // ---- tabs ----
-  .gfk-tabs { display: flex; flex-direction: column; gap: var(--gfk-space-4); }
+  .gfk-tabs { display: block; }
+  .gfk-tabs__inner { display: flex; flex-direction: column; gap: var(--gfk-space-5); }
+  .gfk-tabs__panel[hidden] { display: none; }
 
   .gfk-tabs__list {
     display: flex;
@@ -301,7 +303,7 @@
         padding: 4px 4px env(safe-area-inset-bottom);
         border-inline-end: 0;
         border-top: var(--gfk-border-width) solid var(--gfk-color-border);
-        background-color: var(--gfk-color-surface-translucent);
+        background-color: color-mix(in srgb, var(--gfk-color-surface) 94%, transparent);
         backdrop-filter: saturate(180%) blur(var(--gfk-blur-translucent));
         overflow-x: auto;
       }

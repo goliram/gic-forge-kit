@@ -179,6 +179,7 @@
     }
 
     thead .gfk-table__sticky-start { z-index: 2; background-color: var(--gfk-color-surface-sunken); }
+    thead .gfk-table__filter-row .gfk-table__sticky-start { background-color: var(--gfk-color-surface); }
     tbody tr.is-clickable { cursor: pointer; }
     tbody tr:focus-visible { outline: 2px solid var(--gfk-color-focus-ring); outline-offset: -2px; }
   }

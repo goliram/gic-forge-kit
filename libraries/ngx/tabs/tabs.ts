@@ -6,8 +6,8 @@ import {
   booleanAttribute,
   computed,
   contentChildren,
-  effect,
   input,
+  linkedSignal,
   model,
   viewChild,
 } from '@angular/core';
@@ -44,8 +44,8 @@ export class GfkTab {
   selector: 'gfk-tabs',
   imports: [Tabs, TabList, Tab, TabPanel, TabContent, NgTemplateOutlet, GfkIcon],
   template: `
-    <div ngTabs>
-      <div ngTabList class="gfk-tabs__list" [(selectedTab)]="selectedValue" [attr.aria-label]="label()">
+    <div ngTabs class="gfk-tabs__inner">
+      <div ngTabList class="gfk-tabs__list" [selectedTab]="selectedValue()" (selectedTabChange)="select($event)" [attr.aria-label]="label()">
         @for (tab of tabs(); track tab.key()) {
           <button type="button" ngTab class="gfk-tabs__tab" [value]="tab.key()" [disabled]="tab.disabled()">
             @if (tab.icon(); as icon) {
@@ -72,17 +72,11 @@ export class GfkTabs {
   /** Value (or label) of the selected tab. */
   readonly selected = model<string | undefined>(undefined);
   protected readonly tabs = contentChildren(GfkTab);
-  protected readonly selectedValue = model<string | undefined>(undefined);
+  /** Follows `selected`, falling back to the first enabled tab. */
+  protected readonly selectedValue = linkedSignal(() => this.selected() ?? this.tabs().find((t) => !t.disabled())?.key());
 
-  constructor() {
-    effect(() => {
-      const wanted = this.selected() ?? this.tabs().find((t) => !t.disabled())?.key();
-      if (wanted !== this.selectedValue()) this.selectedValue.set(wanted);
-    });
-    effect(() => {
-      const v = this.selectedValue();
-      if (v !== undefined && v !== this.selected()) this.selected.set(v);
-    });
+  protected select(value: string | undefined): void {
+    if (value !== undefined) this.selected.set(value);
   }
 }
 

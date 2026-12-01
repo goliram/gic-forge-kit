@@ -61,7 +61,7 @@ export function provideGfkButtonDefaults(defaults: Partial<GfkButtonDefaults>): 
   host: {
     '[class]': 'classes()',
     '[attr.aria-busy]': 'loading() || null',
-    '[attr.aria-disabled]': 'inactive() || null',
+    '[attr.aria-disabled]': 'disabled() || null',
     '[attr.tabindex]': 'disabled() && isLink ? -1 : null',
   },
 })

@@ -90,6 +90,10 @@ importers:
         version: 5.1.2(@types/node@26.6.11)(@vitest/coverage-v8@5.1.2)(happy-dom@21.0.4)(vite@8.3.8(@types/node@26.6.11)(esbuild@0.28.2)(less@4.9.1)(sass-embedded@1.108.2)(sass@1.108.2))
 
   ../../libraries/ngx:
+    dependencies:
+      tslib:
+        specifier: ^2.8.0
+        version: 2.9.1
     devDependencies:
       '@angular/aria':
         specifier: ~22.3.0
@@ -145,9 +149,6 @@ importers:
       rxjs:
         specifier: ~7.8.0
         version: 7.8.2
-      tslib:
-        specifier: ^2.8.0
-        version: 2.9.1
       typescript:
         specifier: ~6.0.0
         version: 6.0.3
