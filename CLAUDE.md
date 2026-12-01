@@ -19,10 +19,18 @@ Read `README.md` and `docs/00-plan-and-roadmap.md` first. The docs folder is the
 - Every component ships with: unit tests (Vitest), a Storybook story + MDX doc, keyboard support, and passes axe checks.
 - JFrog Artifactory is the only registry: all installs go through the npm virtual repo in `common/config/rush/.npmrc`; libraries publish to the JFrog npm local repo; app tarballs and docs builds go to JFrog generic repos. No Nexus.
 
+## Layout
+- `libraries/styles` – `gfk.config.json` (single source) → `scripts/build-tokens.mjs` → `dist/css/tokens.css`; SCSS in `src/` → `dist/css/gfk.css`.
+- `libraries/js-utils` – one module per file in `src/`, tests in `test/` (Vitest + happy-dom), tsup build.
+- `libraries/ngx` – core entry in `src/` (`@gic-forge-kit/ngx`); every other folder at the package root is a secondary entry point (`button/` → `@gic-forge-kit/ngx/button`). Built to `dist/` (Rush `publishFolder`).
+- `apps/playground` – manual test app (imports ngx from `libraries/ngx/dist` via tsconfig paths).
+- Docs (Storybook) and the starter template are separate repos: `gic-forge-kit-docs`, `gic-forge-kit-starter`.
+
 ## Commands
 - `rush install` – install deps
-- `rush build` – build everything in dependency order
-- `rush test` / `rush lint` – custom phased commands
-- `rushx <script>` – run a package script inside a project folder
+- `rush build` – build everything in dependency order (`rush build -t @gic-forge-kit/ngx` for one package and its deps)
+- `rush test` / `rush lint` – bulk commands (build first)
+- `rushx <script>` – run a package script inside a project folder (e.g. `rushx test` in `libraries/ngx`)
+- `rush publish --pack --include-all --publish --release-folder dist-packages` – tarballs for the docs/starter repos (`npm run sync-kit` there)
+- `cd apps/playground && npx ng serve` – try components in a real app
 - `rush change` – required before a PR that touches a published package
-- `rushx start` in `apps/playground` – manual testing app
