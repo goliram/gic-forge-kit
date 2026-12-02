@@ -26,7 +26,7 @@
 | 6 | **ngx navigation & data** | Wave D (tabs, table, pagination, app shell…) | App shell + data table patterns done |
 | 7 | **Docs repo** (`gic-forge-kit-docs`) | Storybook repo set up in Phase 1, grows each wave; versioned deploy (`/latest`, `/next`, `/vX.Y.Z`) to the Linux VM with pm2 (doc 07) | Jenkins deploys `next` on every monorepo merge and each release automatically |
 | 8 | **Starter template** | Bitbucket repo `gic-forge-kit-starter`: Angular app, `npm run init`, Express SPA server + pm2 `ecosystem.config.cjs`, runtime config, Jenkinsfile with DEV/UAT/PROD deploy (docs 08, 12); later `npm create @gic-forge-kit/app` | New dev goes from clone to running app with their name in < 5 minutes; same artifact deploys to all envs via pm2 |
-| 9 | **1.0 release** | Versioning policy, migration notes, support process | `1.0.0` of all three packages published in lockstep |
+| 9 | **1.0 release** | Versioning policy and support process (doc 14), migration notes (doc 15) | `1.0.0` of all three packages published in lockstep |
 
 Phases 1–3 can run in parallel once Phase 0 is done. The docs repo (Phase 7) starts in Phase 1 for foundations and grows with each wave; it is listed separately only for the hosting/versioning work.
 

@@ -18,6 +18,9 @@ jobs:
           node-version: 22
       - name: Rush install
         run: node common/scripts/install-run-rush.js install
+      - name: Change files
+        if: github.event_name == 'pull_request'
+        run: node common/scripts/install-run-rush.js change --verify --target-branch origin/${{ github.base_ref }}
       - name: Build
         run: node common/scripts/install-run-rush.js build --verbose
       - name: Lint
