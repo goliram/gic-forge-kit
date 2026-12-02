@@ -1,0 +1,11 @@
+{
+  "changes": [
+    {
+      "packageName": "@gic-forge-kit/ngx",
+      "comment": "Set repository URL; lint type-checks against the source entry points",
+      "type": "none"
+    }
+  ],
+  "packageName": "@gic-forge-kit/ngx",
+  "email": "goli.sitarams@gmail.com"
+}

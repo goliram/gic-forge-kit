@@ -10,25 +10,27 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
       - name: Rush install
         run: node common/scripts/install-run-rush.js install
       - name: Build
         run: node common/scripts/install-run-rush.js build --verbose
+      - name: Lint
+        run: node common/scripts/install-run-rush.js lint --verbose
       - name: Test
         run: node common/scripts/install-run-rush.js test --verbose
       - name: Pack tarballs
         run: node common/scripts/install-run-rush.js publish --pack --include-all --publish --release-folder dist-packages
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: gic-forge-kit-packages
           path: dist-packages/*.tgz
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: coverage
           path: libraries/*/coverage/lcov.info

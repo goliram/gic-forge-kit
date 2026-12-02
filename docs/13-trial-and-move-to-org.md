@@ -23,7 +23,7 @@ cd ../gic-forge-kit-starter && npm run sync-kit && git commit -am "chore: update
 
 ## Moving to the organisation – checklist
 
-1. **Repos:** push the three repos to Bitbucket (`git remote set-url origin … && git push --all`).
+1. **Repos:** push the three repos to Bitbucket (`git remote set-url origin … && git push --all`), and change `repository.url` in `libraries/*/package.json` from the GitHub trial URL to Bitbucket.
 2. **Registry:**
    - monorepo `common/config/rush/.npmrc` → JFrog npm virtual repo; `.npmrc-publish` → JFrog npm local repo (doc 02);
    - docs and starter `.npmrc` → uncomment the JFrog lines.

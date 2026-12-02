@@ -1,0 +1,11 @@
+{
+  "changes": [
+    {
+      "packageName": "@gic-forge-kit/styles",
+      "comment": "Add package README (install, CSS-only use without a bundler, themes); set repository URL",
+      "type": "none"
+    }
+  ],
+  "packageName": "@gic-forge-kit/styles",
+  "email": "goli.sitarams@gmail.com"
+}

@@ -12,13 +12,13 @@
   ],
   "repository": {
     "type": "git",
-    "url": "https://github.com/OWNER/gic-forge-kit.git",
+    "url": "https://github.com/goliram/gic-forge-kit.git",
     "directory": "libraries/ngx"
   },
   "scripts": {
     "build": "ng build ngx",
     "test": "ng test ngx --watch=false --coverage",
-    "lint": "tsc --noEmit -p tsconfig.lib.json",
+    "lint": "tsc --noEmit -p tsconfig.lint.json",
     "clean": "rm -rf dist coverage"
   },
   "peerDependencies": {

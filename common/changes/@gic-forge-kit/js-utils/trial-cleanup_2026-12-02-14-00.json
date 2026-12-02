@@ -1,0 +1,11 @@
+{
+  "changes": [
+    {
+      "packageName": "@gic-forge-kit/js-utils",
+      "comment": "Set repository URL",
+      "type": "none"
+    }
+  ],
+  "packageName": "@gic-forge-kit/js-utils",
+  "email": "goli.sitarams@gmail.com"
+}

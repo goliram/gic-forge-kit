@@ -5,7 +5,7 @@
   "license": "MIT",
   "type": "module",
   "keywords": ["utilities", "a11y", "dom", "theme", "gic-forge-kit"],
-  "repository": { "type": "git", "url": "https://github.com/OWNER/gic-forge-kit.git", "directory": "libraries/js-utils" },
+  "repository": { "type": "git", "url": "https://github.com/goliram/gic-forge-kit.git", "directory": "libraries/js-utils" },
   "files": ["dist", "README.md"],
   "sideEffects": false,
   "main": "./dist/index.js",

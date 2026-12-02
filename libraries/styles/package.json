@@ -5,7 +5,7 @@
   "license": "MIT",
   "type": "module",
   "keywords": ["design-system", "css", "design-tokens", "theming", "gic-forge-kit"],
-  "repository": { "type": "git", "url": "https://github.com/OWNER/gic-forge-kit.git", "directory": "libraries/styles" },
+  "repository": { "type": "git", "url": "https://github.com/goliram/gic-forge-kit.git", "directory": "libraries/styles" },
   "files": ["dist", "src", "gfk.config.json", "gfk.config.schema.json", "README.md"],
   "sideEffects": ["*.css"],
   "style": "dist/css/gfk.css",

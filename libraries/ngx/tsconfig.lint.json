@@ -1,0 +1,10 @@
+{
+  "extends": "./tsconfig.lib.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "paths": {
+      "@gic-forge-kit/ngx": ["./src/public-api.ts"],
+      "@gic-forge-kit/ngx/*": ["./*/public-api.ts"]
+    }
+  }
+}
