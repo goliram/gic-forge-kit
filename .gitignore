@@ -131,3 +131,6 @@ storybook-static/
 libraries/styles/src/generated/
 dist-packages/
 release-bundle/
+
+# Rush's template ignores "lib/" (compiled output in other repos). Here lib/ holds source.
+!libraries/ngx/src/lib/
