@@ -107,7 +107,9 @@ common/autoinstallers/*/.npmrc
 
 # Common toolchain intermediate files
 temp/
-lib/
+# Package-root output only: a bare `lib/` also matched libraries/ngx/src/lib (source)
+/libraries/*/lib/
+/apps/*/lib/
 lib-amd/
 lib-es6/
 lib-esm/
