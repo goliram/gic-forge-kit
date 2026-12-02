@@ -1,6 +1,9 @@
 import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { expectNoAxeViolations } from '../test/axe';
+import { GfkDataTable } from './data-table';
 import { GFK_DATA_TABLE } from './public-api';
 import type { GfkColumn, GfkTableQuery } from './data-table.types';
 
@@ -178,4 +181,153 @@ describe('GfkDataTable', () => {
     await settle();
     expect(host.queries.at(-1)!.pageIndex).toBe(1);
   });
+
+  it('has no axe violations', async () => {
+    await expectNoAxeViolations(el);
+  });
 });
+
+@Component({
+  imports: [GFK_DATA_TABLE],
+  template: `
+    <gfk-data-table
+      title="People"
+      [data]="data"
+      [columns]="columns"
+      [selectable]="selectable()"
+      [searchDebounce]="debounce"
+      [stateKey]="stateKey"
+      exportFileName="people"
+      rowClickable
+      [(selection)]="selection"
+      (rowClick)="clicked.push($event)"
+    >
+      <ng-template gfkRowActions let-row><button class="edit">Edit {{ row.id }}</button></ng-template>
+    </gfk-data-table>
+  `,
+})
+class OptionsHost {
+  data = people;
+  selectable = signal<'single' | 'multiple'>('single');
+  debounce = 200;
+  stateKey = 'people-table';
+  selection: Person[] = [];
+  clicked: Person[] = [];
+  columns: GfkColumn<Person>[] = [
+    { key: 'name', header: 'Name' },
+    { key: 'role', header: 'Role' },
+  ];
+}
+
+describe('GfkDataTable options', () => {
+  let fixture: ComponentFixture<OptionsHost>;
+  let table: GfkDataTable<Person>;
+  let el: HTMLElement;
+  const settle = async () => {
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+  };
+  const create = async () => {
+    fixture = TestBed.createComponent(OptionsHost);
+    el = fixture.nativeElement;
+    await settle();
+    table = fixture.debugElement.query(By.directive(GfkDataTable)).componentInstance;
+  };
+  const headers = () => Array.from(el.querySelectorAll('thead tr:first-child th')).map((th) => th.textContent!.trim());
+
+  beforeEach(async () => {
+    localStorage.clear();
+    await create();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
+
+  it('keeps one row selected in single mode', async () => {
+    table.toggleRow(people[0]!);
+    table.toggleRow(people[1]!);
+    await settle();
+    expect(fixture.componentInstance.selection.map((p) => p.id)).toEqual([2]);
+    table.toggleRow(people[1]!);
+    await settle();
+    expect(fixture.componentInstance.selection).toEqual([]);
+  });
+
+  it('selects and clears every row on the page in multiple mode', async () => {
+    fixture.componentInstance.selectable.set('multiple');
+    await settle();
+    table.toggleRow(people[0]!);
+    table.toggleAllOnPage();
+    await settle();
+    expect(fixture.componentInstance.selection).toHaveLength(10);
+    table.toggleAllOnPage();
+    await settle();
+    expect(fixture.componentInstance.selection).toEqual([]);
+    table.toggleRow(people[3]!);
+    table.clearSelection();
+    await settle();
+    expect(fixture.componentInstance.selection).toEqual([]);
+  });
+
+  it('hides columns but never the last visible one', async () => {
+    table.toggleColumn('role');
+    await settle();
+    expect(headers().some((h) => h.includes('Role'))).toBe(false);
+    table.toggleColumn('name');
+    await settle();
+    expect(headers().some((h) => h.includes('Name'))).toBe(true);
+    table.toggleColumn('role');
+    await settle();
+    expect(headers().some((h) => h.includes('Role'))).toBe(true);
+  });
+
+  it('restores page size, sort and hidden columns from the state key', async () => {
+    table.pageSize.set(25);
+    table.sort.set({ key: 'name', direction: 'desc' });
+    table.toggleColumn('role');
+    await settle();
+    fixture.destroy();
+    await create();
+    expect(table.pageSize()).toBe(25);
+    expect(table.sort()).toEqual({ key: 'name', direction: 'desc' });
+    expect(headers().some((h) => h.includes('Role'))).toBe(false);
+  });
+
+  it('debounces search input', async () => {
+    vi.useFakeTimers();
+    const input = el.querySelector<HTMLInputElement>('input[type=search]')!;
+    input.value = 'Person 07';
+    input.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    expect(el.querySelectorAll('tbody tr')).toHaveLength(10);
+    vi.advanceTimersByTime(200);
+    fixture.detectChanges();
+    expect(el.querySelectorAll('tbody tr')).toHaveLength(1);
+  });
+
+  it('emits rowClick, except when a control inside the row is used', async () => {
+    const row = el.querySelector<HTMLElement>('tbody tr')!;
+    row.querySelector<HTMLElement>('td:nth-child(2)')!.click();
+    row.querySelector<HTMLButtonElement>('.edit')!.click();
+    expect(fixture.componentInstance.clicked.map((p) => p.id)).toEqual([1]);
+  });
+
+  it('exports the filtered rows of visible columns as CSV', async () => {
+    let blob: Blob | undefined;
+    vi.spyOn(URL, 'createObjectURL').mockImplementation((b) => ((blob = b as Blob), 'blob:x'));
+    vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => undefined);
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) {
+      expect(this.download).toBe('people.csv');
+    });
+    table.exportCsv();
+    expect(click).toHaveBeenCalledOnce();
+    const text = await blob!.text();
+    const lines = text.replace(/^\uFEFF/, '').trim().split(/\r?\n/);
+    expect(lines[0]).toBe('Name,Role');
+    expect(lines).toHaveLength(24);
+  });
+});
+

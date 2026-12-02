@@ -1,6 +1,7 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
+import { expectNoAxeViolations } from '../test/axe';
 import { GFK_TABS } from './tabs';
 
 @Component({
@@ -41,5 +42,13 @@ describe('GfkTabs', () => {
     f.detectChanges();
     await f.whenStable();
     expect(tabs[0]!.getAttribute('aria-selected')).toBe('true');
+  });
+
+  it('has no axe violations', async () => {
+    const f = TestBed.createComponent(Host);
+    f.detectChanges();
+    await f.whenStable();
+    f.detectChanges();
+    await expectNoAxeViolations(f.nativeElement);
   });
 });

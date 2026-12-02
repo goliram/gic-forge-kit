@@ -2,6 +2,7 @@ import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { describe, expect, it } from 'vitest';
+import { expectNoAxeViolations } from '../test/axe';
 import { GFK_CHOICE } from './choice';
 
 @Component({
@@ -45,5 +46,12 @@ describe('choice controls', () => {
     await f.whenStable();
     expect(sw!.disabled).toBe(true);
     expect(el.querySelector('legend')!.textContent).toContain('Plan');
+  });
+
+  it('has no axe violations', async () => {
+    const f = TestBed.createComponent(Host);
+    f.detectChanges();
+    await f.whenStable();
+    await expectNoAxeViolations(f.nativeElement);
   });
 });

@@ -14,10 +14,11 @@
       "prefix": "gfk",
       "architect": {
         "build": {
-          "builder": "@angular/build:ng-packagr",
+          "builder": "@angular/build:library",
           "options": {
-            "project": "ng-package.json",
-            "tsConfig": "tsconfig.lib.json"
+            "outputPath": "dist",
+            "tsConfig": "tsconfig.lib.json",
+            "allowedNonPeerDependencies": ["tslib"]
           },
           "configurations": {
             "production": {
@@ -44,8 +45,12 @@
             ],
             "coverageExclude": [
               "**/public-api.ts",
-              "**/index.ts"
-            ]
+              "**/index.ts",
+              "test/**"
+            ],
+            "coverageThresholds": {
+              "lines": 85
+            }
           }
         }
       }

@@ -3,14 +3,6 @@
   "commands": [
     {
       "commandKind": "bulk",
-      "name": "build",
-      "summary": "Build every project in dependency order",
-      "enableParallelism": true,
-      "incremental": true,
-      "allowWarningsInSuccessfulBuild": true
-    },
-    {
-      "commandKind": "bulk",
       "name": "test",
       "summary": "Run unit tests in every project (run `rush build` first)",
       "enableParallelism": true,

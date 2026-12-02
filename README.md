@@ -76,7 +76,7 @@ Change the brand, colours, font size or layout: edit `libraries/styles/gfk.confi
 |---|---|
 | Node.js | 24 LTS (Angular 22 supports `^22.22.3 \|\| ^24.15.0 \|\| >=26`) |
 | Angular / CLI / CDK / Aria | 22.3.x |
-| ng-packagr | 22.3.x |
+| Library build | `@angular/build:library` 22.3.x (replaced ng-packagr) |
 | Rush | 5.182.x, with pnpm as the package manager |
 | Storybook | 10.6.x (`@storybook/angular`) |
 | Vitest | 5.x |

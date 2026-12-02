@@ -1,6 +1,7 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it, vi } from 'vitest';
+import { expectNoAxeViolations } from '../test/axe';
 import { GfkButton, provideGfkButtonDefaults } from './button';
 
 @Component({
@@ -56,5 +57,12 @@ describe('GfkButton', () => {
     expect(f.nativeElement.querySelector('button').className).toContain('gfk-btn--soft');
     expect(f.nativeElement.querySelector('button').className).toContain('gfk-btn--sm');
     vi.restoreAllMocks();
+  });
+
+  it('has no axe violations', async () => {
+    const f = TestBed.createComponent(Host);
+    f.detectChanges();
+    await f.whenStable();
+    await expectNoAxeViolations(f.nativeElement);
   });
 });

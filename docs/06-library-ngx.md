@@ -8,21 +8,18 @@ Angular 22 component library. Standalone components, signals, OnPush, zoneless-r
 
 ```
 libraries/ngx/
-├── angular.json            # project "ngx": build (ng-packagr), test (@angular/build:unit-test, Vitest)
-├── ng-package.json
-├── package.json            # name @gic-forge-kit/ngx, peerDependencies
+├── angular.json            # project "ngx": build (@angular/build:library), test (@angular/build:unit-test, Vitest, 85% line threshold)
+├── package.json            # name, peerDependencies, and "exports": one entry per entry point → its public-api.ts
 ├── src/
-│   ├── public-api.ts       # core only: provideGfk, GfkThemeService, tokens re-exports
-│   ├── core/               # providers, theme, config, icons registry, shared types
-│   ├── button/
-│   │   ├── ng-package.json # secondary entry point → @gic-forge-kit/ngx/button
-│   │   ├── public-api.ts
-│   │   ├── button.ts
-│   │   ├── button.spec.ts
-│   │   └── (stories live in the gic-forge-kit-docs repo)
-│   ├── form-field/ …
-│   └── …
-└── tsconfig.lib.json / tsconfig.spec.json
+│   ├── public-api.ts       # core: provideGfk, GfkThemeService, icons, shared types
+│   └── lib/                # providers, theme, config, icon registry, shared types
+├── button/                 # secondary entry point → @gic-forge-kit/ngx/button
+│   ├── public-api.ts
+│   ├── button.ts
+│   └── button.spec.ts      # behaviour + axe check; stories live in the gic-forge-kit-docs repo
+├── form-field/ …
+├── test/axe.ts             # expectNoAxeViolations() helper for specs (not published)
+└── tsconfig.lib.json / tsconfig.lint.json / tsconfig.spec.json
 ```
 
 `package.json`:

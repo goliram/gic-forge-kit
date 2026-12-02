@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
+import { expectNoAxeViolations } from '../test/axe';
 import { GfkPagination } from './pagination';
 
 const create = async (length: number, pageIndex = 0, pageSize = 10) => {
@@ -41,5 +42,10 @@ describe('GfkPagination', () => {
   it('summarises an empty list', async () => {
     const f = await create(0);
     expect(f.nativeElement.textContent).toContain('0 results');
+  });
+
+  it('has no axe violations', async () => {
+    const f = await create(120, 5);
+    await expectNoAxeViolations(f.nativeElement);
   });
 });

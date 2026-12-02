@@ -67,7 +67,7 @@ strict-ssl=true
 ```
 Never commit tokens; CI injects `JFROG_NPM_TOKEN`. Developers create a personal identity token in JFrog and put it in their user-level `~/.npmrc` (`jf npm-config` or the "Set Me Up" snippet in the JFrog UI).
 
-`common/config/rush/command-line.json` – as implemented, `test` and `lint` are simple **bulk** commands (run `rush build` first). `build` is overridden only to set `allowWarningsInSuccessfulBuild`, because ng-packagr's builder prints a deprecation warning (move to `@angular/build:library` before 1.0). Phased commands (below) are the upgrade path when the build cache is turned on:
+`common/config/rush/command-line.json` – as implemented, `test` and `lint` are simple **bulk** commands (run `rush build` first). Phased commands (below) are the upgrade path when the build cache is turned on:
 ```jsonc
 {
   "phases": [

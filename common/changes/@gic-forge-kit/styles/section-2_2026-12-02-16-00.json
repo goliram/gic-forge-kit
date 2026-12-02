@@ -1,0 +1,11 @@
+{
+  "changes": [
+    {
+      "packageName": "@gic-forge-kit/styles",
+      "comment": "Sticky data-table filter row styles target <td> cells",
+      "type": "patch"
+    }
+  ],
+  "packageName": "@gic-forge-kit/styles",
+  "email": "goli.sitarams@gmail.com"
+}

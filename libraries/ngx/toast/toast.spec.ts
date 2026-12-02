@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it, vi } from 'vitest';
+import { expectNoAxeViolations } from '../test/axe';
 import { GfkToastService } from './toast';
 
 describe('GfkToastService', () => {
@@ -20,5 +21,14 @@ describe('GfkToastService', () => {
     toast.clear();
     expect(toast.toasts()).toEqual([]);
     vi.useRealTimers();
+  });
+
+  it('has no axe violations', async () => {
+    const toast = TestBed.inject(GfkToastService);
+    toast.success('Saved');
+    toast.error('Failed');
+    TestBed.tick();
+    await expectNoAxeViolations(document.querySelector('gfk-toast-region')!);
+    toast.clear();
   });
 });

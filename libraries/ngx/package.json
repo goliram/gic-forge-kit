@@ -15,6 +15,28 @@
     "url": "https://github.com/goliram/gic-forge-kit.git",
     "directory": "libraries/ngx"
   },
+  "exports": {
+    "./package.json": "./package.json",
+    ".": "./src/public-api.ts",
+    "./alert": "./alert/public-api.ts",
+    "./avatar": "./avatar/public-api.ts",
+    "./badge": "./badge/public-api.ts",
+    "./button": "./button/public-api.ts",
+    "./card": "./card/public-api.ts",
+    "./choice": "./choice/public-api.ts",
+    "./data-table": "./data-table/public-api.ts",
+    "./dialog": "./dialog/public-api.ts",
+    "./empty-state": "./empty-state/public-api.ts",
+    "./form-field": "./form-field/public-api.ts",
+    "./layout": "./layout/public-api.ts",
+    "./menu": "./menu/public-api.ts",
+    "./pagination": "./pagination/public-api.ts",
+    "./progress": "./progress/public-api.ts",
+    "./spinner": "./spinner/public-api.ts",
+    "./tabs": "./tabs/public-api.ts",
+    "./toast": "./toast/public-api.ts",
+    "./tooltip": "./tooltip/public-api.ts"
+  },
   "scripts": {
     "build": "ng build ngx",
     "test": "ng test ngx --watch=false --coverage",
@@ -47,10 +69,10 @@
     "@gic-forge-kit/tsconfig": "workspace:*",
     "@vitest/coverage-v8": "~5.1.2",
     "happy-dom": "~21.0.4",
-    "ng-packagr": "~22.3.0",
     "rxjs": "~7.8.0",
     "typescript": "~6.0.0",
-    "vitest": "~5.1.2"
+    "vitest": "~5.1.2",
+    "axe-core": "~4.14.1"
   },
   "dependencies": {
     "tslib": "^2.8.0"

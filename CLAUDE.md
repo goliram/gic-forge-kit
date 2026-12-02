@@ -22,7 +22,7 @@ Read `README.md` and `docs/00-plan-and-roadmap.md` first. The docs folder is the
 ## Layout
 - `libraries/styles` – `gfk.config.json` (single source) → `scripts/build-tokens.mjs` → `dist/css/tokens.css`; SCSS in `src/` → `dist/css/gfk.css`.
 - `libraries/js-utils` – one module per file in `src/`, tests in `test/` (Vitest + happy-dom), tsup build.
-- `libraries/ngx` – core entry in `src/` (`@gic-forge-kit/ngx`); every other folder at the package root is a secondary entry point (`button/` → `@gic-forge-kit/ngx/button`). Built to `dist/` (Rush `publishFolder`).
+- `libraries/ngx` – core entry in `src/` (`@gic-forge-kit/ngx`); secondary entry points are folders at the package root listed in `exports` in `package.json` (`button/` → `@gic-forge-kit/ngx/button`). A new entry point needs an `exports` line. Built with `@angular/build:library` to `dist/` (Rush `publishFolder`). Specs end with an `expectNoAxeViolations()` check (`test/axe.ts`).
 - `apps/playground` – manual test app (imports ngx from `libraries/ngx/dist` via tsconfig paths).
 - Docs (Storybook) and the starter template are separate repos: `gic-forge-kit-docs`, `gic-forge-kit-starter`.
 

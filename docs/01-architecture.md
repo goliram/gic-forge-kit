@@ -77,7 +77,7 @@ How: Angular components use `ViewEncapsulation.None` and only host bindings (`ho
 |---|---|---|
 | styles | `scripts/build-tokens.mjs` (config → tokens, contrast check) → Sass (`scripts/build-css.mjs`) | `dist/css/*.css`, `src/**` (SCSS API), `dist/tokens/*.{js,d.ts,json}`, `dist/fonts/*.css` |
 | js-utils | tsup (esbuild) | ESM + `.d.ts`, one subpath per module, `sideEffects: false` |
-| ngx | ng-packagr via Angular CLI builder (`publishFolder: dist`) | Angular Package Format; core in `src/`, one **secondary entry point per folder** at the package root (`button/` → `@gic-forge-kit/ngx/button`) |
+| ngx | `@angular/build:library` (entry points from `exports` in `package.json`; `publishFolder: dist`) | Angular Package Format; core in `src/`, one **secondary entry point per folder** at the package root (`button/` → `@gic-forge-kit/ngx/button`) |
 
 ## Runtime contract for consuming apps
 

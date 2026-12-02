@@ -177,10 +177,10 @@
         @if (filterable()) {
           <tr class="gfk-table__filter-row">
             @if (selectable() !== 'none') {
-              <th></th>
+              <td></td>
             }
             @for (col of visibleColumns(); track col.key) {
-              <th [class.gfk-table__sticky-start]="col.sticky">
+              <td [class.gfk-table__sticky-start]="col.sticky">
                 @if (col.filter === 'select') {
                   <span class="gfk-select">
                     <select class="gfk-input gfk-input--sm" [attr.aria-label]="labels.filterPlaceholder + ' ' + col.header" [value]="filterValue(col.key)" (change)="setFilter(col.key, $any($event.target).value)">
@@ -200,10 +200,10 @@
                     (input)="setFilter(col.key, $any($event.target).value)"
                   />
                 }
-              </th>
+              </td>
             }
             @if (rowActionsDef()) {
-              <th></th>
+              <td></td>
             }
           </tr>
         }

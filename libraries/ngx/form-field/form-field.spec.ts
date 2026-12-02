@@ -2,6 +2,7 @@ import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { describe, expect, it } from 'vitest';
+import { expectNoAxeViolations } from '../test/axe';
 import { GFK_FORM_FIELD } from './form-field';
 
 @Component({
@@ -65,5 +66,12 @@ describe('GfkFormField', () => {
     const groups = f.nativeElement.querySelectorAll('.gfk-input-group');
     expect(groups[1].classList).toContain('gfk-select');
     expect(f.nativeElement.textContent).toContain('Server unavailable');
+  });
+
+  it('has no axe violations', async () => {
+    const f = TestBed.createComponent(Host);
+    f.detectChanges();
+    await f.whenStable();
+    await expectNoAxeViolations(f.nativeElement);
   });
 });

@@ -156,15 +156,13 @@
     th[aria-sort='ascending'] .gfk-table__sort,
     th[aria-sort='descending'] .gfk-table__sort { color: var(--gfk-color-text); }
 
-    .gfk-table__filter-row th {
+    // Filter cells hold controls, not headings, so they are <td> (axe: empty-table-header).
+    .gfk-table__filter-row td {
       position: sticky;
       top: 40px;
-      height: auto;
+      z-index: 1;
       padding-block: var(--gfk-space-1-5, 6px);
       background-color: var(--gfk-color-surface);
-      text-transform: none;
-      letter-spacing: 0;
-      font-weight: var(--gfk-font-weight-regular);
     }
 
     .gfk-table__actions { width: 1%; white-space: nowrap; text-align: end; }
