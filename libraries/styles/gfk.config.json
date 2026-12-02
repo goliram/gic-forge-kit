@@ -12,12 +12,13 @@
       "seed": "#6E6E73",
       "steps": { "50": "#F5F5F7", "100": "#E8E8ED", "200": "#DCDCE1", "300": "#D2D2D7", "400": "#AEAEB2", "500": "#86868B", "600": "#6E6E73", "900": "#1D1D1F" }
     },
-    "blue": { "seed": "#0066CC" },
-    "teal": { "seed": "#0E7490" },
-    "green": { "seed": "#1A7F37" },
-    "amber": { "seed": "#9A5B00" },
-    "crimson": { "seed": "#B3261E" },
-    "violet": { "seed": "#7C3AED" }
+    "blue": { "seed": "#097BB8" },
+    "teal": { "seed": "#0D7F98" },
+    "green": { "seed": "#0A8558" },
+    "amber": { "seed": "#996D11" },
+    "crimson": { "seed": "#D53A3E" },
+    "violet": { "seed": "#7C3AED" },
+    "indigo": { "seed": "#3B3B97" }
   },
   "themes": {
     "light": {
@@ -35,13 +36,14 @@
         "border": "{gray.300}",
         "borderStrong": "#86868B",
         "focusRing": "{blue.600}",
+        "link": "{indigo.600}",
         "overlay": "rgba(0, 0, 0, 0.40)"
       },
       "intents": {
         "primary": { "base": "{blue.600}", "on": "#FFFFFF" },
         "secondary": { "base": "#1D1D1F", "on": "#FFFFFF" },
         "success": { "base": "{green.600}", "on": "#FFFFFF" },
-        "warning": { "base": "{amber.600}", "on": "#FFFFFF" },
+        "warning": { "base": "#FFB70F", "on": "#090A0C" },
         "danger": { "base": "{crimson.600}", "on": "#FFFFFF" },
         "info": { "base": "{teal.600}", "on": "#FFFFFF" },
         "neutral": { "base": "#6E6E73", "on": "#FFFFFF" },
@@ -64,15 +66,16 @@
         "border": "#2D3542",
         "borderStrong": "#6E7681",
         "focusRing": "#4CC9F0",
+        "link": "#7982E5",
         "overlay": "rgba(0, 0, 0, 0.60)"
       },
       "intents": {
-        "primary": { "base": "#4D9FFF", "on": "#0E1116" },
+        "primary": { "base": "#00AAFF", "on": "#0E1116" },
         "secondary": { "base": "#E6EDF3", "on": "#0E1116" },
-        "success": { "base": "#3DDC97", "on": "#0E1116" },
-        "warning": { "base": "#FFC857", "on": "#0E1116" },
-        "danger": { "base": "#FF7B72", "on": "#0E1116" },
-        "info": { "base": "#4CC9F0", "on": "#0E1116" },
+        "success": { "base": "#48C78E", "on": "#0E1116" },
+        "warning": { "base": "#FFB70F", "on": "#0E1116" },
+        "danger": { "base": "#EE5353", "on": "#0E1116" },
+        "info": { "base": "#0DCAF2", "on": "#0E1116" },
         "neutral": { "base": "#8B949E", "on": "#0E1116" },
         "accent": { "base": "#FF4D5E", "on": "#0E1116" },
         "highlight": { "base": "#B98CFF", "on": "#0E1116" }

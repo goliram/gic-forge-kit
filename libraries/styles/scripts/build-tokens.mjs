@@ -116,9 +116,11 @@ for (const name of Object.keys(config.themes)) {
     check(name, `${intent}-text / surface`, text, s.surface, 4.5);
     check(name, `${intent}-text / ${intent}-subtle`, text, v[`color-${intent}-subtle`], 4.5);
   }
+  vars['color-link'] = s.link ?? vars['color-primary-text'];
   for (const bg of ['bg', 'surface', 'raised']) {
     check(name, `text / ${bg}`, s.text, s[bg], 4.5);
     check(name, `textMuted / ${bg}`, s.textMuted, s[bg], 4.5);
+    check(name, `link / ${bg}`, vars['color-link'], s[bg], 4.5);
   }
   check(name, 'borderStrong / surface', s.borderStrong, s.surface, 3);
   check(name, 'focusRing / bg', s.focusRing, s.bg, 3);

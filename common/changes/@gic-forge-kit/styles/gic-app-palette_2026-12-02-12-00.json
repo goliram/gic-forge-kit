@@ -1,0 +1,11 @@
+{
+  "changes": [
+    {
+      "packageName": "@gic-forge-kit/styles",
+      "comment": "Intent colours from the GIC app palette (primary #097BB8 light / #00AAFF dark), warning uses dark text, new --gfk-color-link token (ADR-0010)",
+      "type": "minor"
+    }
+  ],
+  "packageName": "@gic-forge-kit/styles",
+  "email": "goli.sitarams@gmail.com"
+}

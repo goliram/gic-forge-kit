@@ -24,8 +24,13 @@ test('brand colours come straight from the config', () => {
 
 test('primary is blue and accent is brand red in light theme', () => {
   const v = tokens.themes.light.vars;
-  assert.equal(v['color-primary'], '#0066CC');
+  assert.equal(v['color-primary'], '#097BB8');
   assert.equal(v['color-accent'], config.brand.red.toUpperCase());
+});
+
+test('links use the link colour, not primary', () => {
+  assert.equal(tokens.themes.light.vars['color-link'], '#3B3B97');
+  assert.equal(tokens.themes.dark.vars['color-link'], '#7982E5');
 });
 
 test('base font size is 14px expressed in rem', () => {

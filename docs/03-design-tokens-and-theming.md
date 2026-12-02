@@ -48,12 +48,13 @@ Both themes are checked automatically: every text/surface pair and every fill/on
     "red":    { "seed": "{brand.red}" },
     "slate":  { "seed": "{brand.slate}" },
     "gray":   { "seed": "#6E6E73", "steps": { "50": "#F5F5F7", "100": "#E8E8ED", "300": "#D2D2D7", "900": "#1D1D1F" } },
-    "blue":   { "seed": "#0066CC" },
-    "teal":   { "seed": "#0E7490" },
-    "green":  { "seed": "#1A7F37" },
-    "amber":  { "seed": "#9A5B00" },
-    "crimson":{ "seed": "#B3261E" },
-    "violet": { "seed": "#7C3AED" }
+    "blue":   { "seed": "#097BB8" },   // GIC sky blue #00AAFF, darkened to carry white text
+    "teal":   { "seed": "#0D7F98" },
+    "green":  { "seed": "#0A8558" },
+    "amber":  { "seed": "#996D11" },
+    "crimson":{ "seed": "#D53A3E" },
+    "violet": { "seed": "#7C3AED" },
+    "indigo": { "seed": "#3B3B97" }    // links
   },
 
   // 3. Themes – map each role to a palette shade or a literal colour.
@@ -65,15 +66,15 @@ Both themes are checked automatically: every text/surface pair and every fill/on
         "translucent": "rgba(255,255,255,0.72)",
         "text": "{gray.900}", "textMuted": "#6E6E73", "textDisabled": "#AEAEB2",
         "border": "{gray.300}", "borderStrong": "#86868B",
-        "focusRing": "{blue.600}", "overlay": "rgba(0,0,0,0.40)"
+        "focusRing": "{blue.600}", "link": "{indigo.600}", "overlay": "rgba(0,0,0,0.40)"
       },
       "intents": {
-        "primary":   { "base": "{blue.600}", "on": "#FFFFFF" },   // #0066CC
+        "primary":   { "base": "{blue.600}", "on": "#FFFFFF" },   // #097BB8
         "secondary": { "base": "#1D1D1F", "on": "#FFFFFF" },
-        "success":   { "base": "#1A7F37", "on": "#FFFFFF" },
-        "warning":   { "base": "#9A5B00", "on": "#FFFFFF" },
-        "danger":    { "base": "#B3261E", "on": "#FFFFFF" },
-        "info":      { "base": "#0E7490", "on": "#FFFFFF" },
+        "success":   { "base": "{green.600}", "on": "#FFFFFF" },  // #0A8558
+        "warning":   { "base": "#FFB70F", "on": "#090A0C" },      // yellow fill, dark text
+        "danger":    { "base": "{crimson.600}", "on": "#FFFFFF" },// #D53A3E
+        "info":      { "base": "{teal.600}", "on": "#FFFFFF" },   // #0D7F98
         "neutral":   { "base": "#6E6E73", "on": "#FFFFFF" },
         "accent":    { "base": "{brand.red}", "on": "#FFFFFF" }   // brand moments only
       }
@@ -84,15 +85,15 @@ Both themes are checked automatically: every text/surface pair and every fill/on
         "translucent": "rgba(22,27,34,0.72)",
         "text": "#E6EDF3", "textMuted": "#9DA7B3", "textDisabled": "#5B6573",
         "border": "#2D3542", "borderStrong": "#6E7681",
-        "focusRing": "#4CC9F0", "overlay": "rgba(0,0,0,0.60)"
+        "focusRing": "#4CC9F0", "link": "#7982E5", "overlay": "rgba(0,0,0,0.60)"
       },
       "intents": {
-        "primary":   { "base": "#4D9FFF", "on": "#0E1116" },
+        "primary":   { "base": "#00AAFF", "on": "#0E1116" },   // GIC colours as-is
         "secondary": { "base": "#E6EDF3", "on": "#0E1116" },
-        "success":   { "base": "#3DDC97", "on": "#0E1116" },
-        "warning":   { "base": "#FFC857", "on": "#0E1116" },
-        "danger":    { "base": "#FF7B72", "on": "#0E1116" },
-        "info":      { "base": "#4CC9F0", "on": "#0E1116" },
+        "success":   { "base": "#48C78E", "on": "#0E1116" },
+        "warning":   { "base": "#FFB70F", "on": "#0E1116" },
+        "danger":    { "base": "#EE5353", "on": "#0E1116" },
+        "info":      { "base": "#0DCAF2", "on": "#0E1116" },
         "neutral":   { "base": "#8B949E", "on": "#0E1116" },
         "accent":    { "base": "#FF4D5E", "on": "#0E1116" },   // neon brand red
         "highlight": { "base": "#B98CFF", "on": "#0E1116" }    // violet, charts/tags
@@ -121,27 +122,29 @@ Both themes are checked automatically: every text/surface pair and every fill/on
 }
 ```
 
-Hand-checked contrast of these defaults (computed during planning; the build re-checks):
+Contrast of these defaults (the build re-checks every pair and fails below AA). The intent colours come from the GIC app palette (ADR-0010): dark uses them as-is, light uses the same hue darkened until white text passes.
 
-| Light (vs `#FFFFFF` / `#F5F5F7`) | ratio | Dark (vs page `#0E1116` / surface `#161B22`) | ratio |
+| Light: fill with its `on` text | ratio | Dark: colour vs page `#0E1116` / surface `#161B22` | ratio |
 |---|---|---|---|
-| primary `#0066CC` | 5.6 / 5.1 | primary `#4D9FFF` | 7.0 / 6.4 |
-| secondary `#1D1D1F` | 16.8 / 15.5 | secondary `#E6EDF3` | 16.0 / 14.6 |
-| success `#1A7F37` | 5.1 / 4.7 | success `#3DDC97` | 10.7 / 9.8 |
-| warning `#9A5B00` | 5.4 / 5.0 | warning `#FFC857` | 12.3 / 11.3 |
-| danger `#B3261E` | 6.5 / 6.0 | danger `#FF7B72` | 7.5 / 6.9 |
-| info `#0E7490` | 5.4 / 4.9 | info `#4CC9F0` | 9.8 / 9.0 |
-| accent (brand red) `#CC0000` | 5.9 / 5.4 | accent `#FF4D5E` | 5.8 / 5.3 |
-| muted text `#6E6E73` | 5.1 / 4.7 | muted text `#9DA7B3` | – / 7.1 |
+| primary `#097BB8` + white | 4.6 | primary `#00AAFF` | 7.4 / 6.7 |
+| secondary `#1D1D1F` + white | 16.8 | secondary `#E6EDF3` | 16.0 / 14.6 |
+| success `#0A8558` + white | 4.7 | success `#48C78E` | 8.9 / 8.1 |
+| warning `#FFB70F` + `#090A0C` | 11.3 | warning `#FFB70F` | 10.8 / 9.9 |
+| danger `#D53A3E` + white | 4.7 | danger `#EE5353` | 5.4 / 4.9 |
+| info `#0D7F98` + white | 4.7 | info `#0DCAF2` | 9.7 / 8.9 |
+| accent (brand red) `#CC0000` + white | 5.9 | accent `#FF4D5E` | 5.8 / 5.3 |
+| link `#3B3B97` on white / `#F5F5F7` | 9.3 / 8.5 | link `#7982E5` | 5.5 / 5.1 |
 
-Dark solid fills use dark text (`on: #0E1116`); the same ratios apply.
+Dark solid fills use dark text (`on: #0E1116`); the same ratios apply. When an intent colour is used *as text* (`--gfk-color-<intent>-text`), the build darkens (light) or lightens (dark) it until it reaches 4.5:1 on page, surface and subtle backgrounds, so the light fills only need 3:1 against the page as shapes.
 
 ### Where the org colours go
-- **Primary is blue** (`#0066CC` light, `#4D9FFF` dark) – all main actions, links, selected states, focus ring.
+- **Primary is GIC sky blue** (`#097BB8` light, `#00AAFF` dark) – main actions, selected states, focus ring.
+- **Links** use their own `--gfk-color-link` (indigo `#3B3B97` light, `#7982E5` dark) so they stand apart from buttons. Without `surface.link` it falls back to `--gfk-color-primary-text`.
 - **Brand red `#CC0000`** is the `accent` intent, used only for brand moments: top bar brand stripe, logo area, active side-nav indicator, highlights. Not for buttons, so it never competes with `danger`.
 - **Black** is `secondary` (`#1D1D1F` light, off-white in dark) for strong secondary buttons.
 - **Slate** backs neutral surfaces/borders in dark mode and is exposed as `--gfk-slate-*`.
-- **Danger** stays a distinct crimson (`#B3261E` / coral `#FF7B72` in dark); destructive actions still show an icon and an explicit verb.
+- **Danger** is a softer red (`#D53A3E` / `#EE5353` in dark), clearly different from brand red; destructive actions still show an icon and an explicit verb.
+- **Warning** is a yellow fill with dark text in both themes; a yellow dark enough for white text turns brown.
 
 ## Generated semantic tokens (what components use)
 

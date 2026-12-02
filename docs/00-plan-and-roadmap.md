@@ -45,7 +45,7 @@ Phases 1–3 can run in parallel once Phase 0 is done. The docs repo (Phase 7) s
 |---|---|---|---|
 | D1 | Monorepo | Rush + pnpm (Lerna depends on Nx) | ADR-0001, doc 02 |
 | D2 | Behaviour primitives | `@angular/cdk` + `@angular/aria` allowed; all visuals ours | ADR-0004, doc 06 |
-| D3 | Colours | Primary **blue** `#0066CC`; org red `#CC0000` as brand accent only, black as secondary, slate for neutrals. All from **one config file** `gfk.config.json` | ADR-0005, doc 03 |
+| D3 | Colours | Primary **GIC sky blue** (`#097BB8` light / `#00AAFF` dark) from the GIC app palette (ADR-0010); org red `#CC0000` as brand accent only, black as secondary, slate for neutrals. All from **one config file** `gfk.config.json` | ADR-0005, ADR-0010, doc 03 |
 | D4 | Themes | Apple-style light (default); neon, eye-comfort dark by user choice | doc 03 |
 | D5 | CI | Jenkins (multibranch, Bitbucket source) | doc 09 |
 | D6 | Icons | Material Symbols SVG (free, Apache-2.0) default; pluggable sets e.g. Clarity | ADR-0006, doc 11 |
