@@ -11,7 +11,7 @@ An in-house UI framework built from scratch. It ships as three libraries:
 Alongside them:
 
 - **Docs site** (separate repo `gic-forge-kit-docs`): Storybook with foundations, component docs and **Patterns** (screens built from several components), hosted on a Linux VM with pm2.
-- **Starter template** (separate repo `gic-forge-kit-starter`): Angular app developers clone; `npm run init` asks for name/description and rewrites the project; served as an SPA by pm2.
+- **Starter template** (separate repo `gic-forge-kit-starter`): the Angular app new projects start from. `npm create @gic-forge-kit/app my-app` (package `tools/create-app`) downloads it and runs its `npm run init`, which asks for name/description and rewrites the project; served as an SPA by pm2.
 
 Design: Noto Sans, 14px base, Apple-style light theme (default), neon eye-comfort dark theme by choice, primary blue, org red `#CC0000` as brand accent, black / slate – **all from one file, `libraries/styles/gfk.config.json`**. Icons: Material Symbols SVG, pluggable (e.g. Clarity). CI: Jenkins. Registry: **JFrog Artifactory only** (npm installs, library publishing, app releases, docs builds). Quality: SonarQube.
 
@@ -41,7 +41,7 @@ Change the brand, colours, font size or layout: edit `libraries/styles/gfk.confi
 |---|---|---|
 | `gic-forge-kit` (this) | The three libraries + playground | GitHub Actions CI, tarballs as build artifacts |
 | `gic-forge-kit-docs` | Storybook: foundations, CSS, components, data table reference, patterns, js-utils | GitHub Pages |
-| `gic-forge-kit-starter` | Template app: `npm run init`, pm2 `ecosystem.config.cjs`, production server | GitHub template repository |
+| `gic-forge-kit-starter` | Template app: `npm run init`, pm2 `ecosystem.config.cjs`, production server; created with `npm create @gic-forge-kit/app` | GitHub template repository |
 
 ## What is in the box
 

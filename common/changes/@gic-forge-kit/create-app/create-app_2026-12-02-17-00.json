@@ -1,0 +1,11 @@
+{
+  "changes": [
+    {
+      "packageName": "@gic-forge-kit/create-app",
+      "comment": "New package: npm create @gic-forge-kit/app <folder> downloads the starter and runs its init script",
+      "type": "none"
+    }
+  ],
+  "packageName": "@gic-forge-kit/create-app",
+  "email": "goli.sitarams@gmail.com"
+}

@@ -1,0 +1,17 @@
+{
+  "name": "@gic-forge-kit/create-app",
+  "version": "0.1.0",
+  "description": "Create a new app from the GIC Forge Kit starter: npm create @gic-forge-kit/app my-app",
+  "license": "MIT",
+  "type": "module",
+  "keywords": ["gic-forge-kit", "angular", "starter", "create"],
+  "repository": { "type": "git", "url": "https://github.com/goliram/gic-forge-kit.git", "directory": "tools/create-app" },
+  "bin": { "create-app": "./index.mjs" },
+  "files": ["index.mjs", "README.md"],
+  "engines": { "node": ">=22.22.3" },
+  "scripts": {
+    "build": "node --check index.mjs",
+    "lint": "node --check index.mjs",
+    "test": "node --test test/*.test.mjs"
+  }
+}

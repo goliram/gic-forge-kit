@@ -1,6 +1,6 @@
 # ADR-0003: Starter template initialised by a Node script, later a `create` CLI
 
-- Status: Proposed
+- Status: Accepted (init script 2026-12-01; `@gic-forge-kit/create-app` 2026-12-02)
 - Date: 2026-12-01
 
 ## Decision

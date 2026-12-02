@@ -107,13 +107,15 @@ What `init.mjs` does, in order:
 | `npm run pm2:logs` / `pm2:stop` | convenience wrappers |
 | `npm run package` | creates `release/<name>-<version>.tgz` (dist + server + ecosystem); Jenkins uploads it to JFrog Artifactory |
 
-## Step 3 (later) – `npm create @gic-forge-kit/app`
+## Step 3 – `npm create @gic-forge-kit/app`
 
-Publish `@gic-forge-kit/create-app` to the JFrog npm local repo (it can live in the Rush monorepo under `tools/create-app`):
+Implemented in the monorepo as `tools/create-app` (`@gic-forge-kit/create-app`, zero dependencies, released in lockstep with the libraries):
 ```bash
 npm create @gic-forge-kit/app@latest trade-portal -- --title "Trade Portal" --description "…"
 ```
-It does `git clone --depth 1 --branch <release-tag>` of the starter from Bitbucket (or downloads the tagged archive), then runs the same init logic (shared module). Developers no longer need to know the template URL.
+It clones the starter (`git clone --depth 1 --branch <ref>`, default `main`), drops the template's git history, and runs the **starter's own `scripts/init.mjs`** in the new folder with the remaining options. Questions, validation and file edits therefore live only in the starter; the folder name is the default `--name`, and a fresh git history is created when git has an identity (`--no-git` to skip). `--template <url|local folder>` and `--ref <branch|tag>` choose another template; see `tools/create-app/README.md`.
+
+The default template URL and ref are constants at the top of `tools/create-app/index.mjs`. At 1.0, set the ref to the release tag (`v1.0.0`) so each create-app version installs the matching starter. If init gains an option that takes a value, add it to `initOptions` in the same file.
 
 ## Keeping the template current
 - The starter pins `@gic-forge-kit/*` to the latest minor (`^x.y.0`); a pipeline in the monorepo opens a PR on the starter after each release.

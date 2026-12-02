@@ -166,6 +166,8 @@ importers:
         specifier: ~1.108.2
         version: 1.108.2
 
+  ../../tools/create-app: {}
+
   ../../tools/tsconfig: {}
 
 packages:

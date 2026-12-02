@@ -23,11 +23,11 @@ cd ../gic-forge-kit-starter && npm run sync-kit && git commit -am "chore: update
 
 ## Moving to the organisation – checklist
 
-1. **Repos:** push the three repos to Bitbucket (`git remote set-url origin … && git push --all`), and change `repository.url` in `libraries/*/package.json` from the GitHub trial URL to Bitbucket.
+1. **Repos:** push the three repos to Bitbucket (`git remote set-url origin … && git push --all`), and change `repository.url` in `libraries/*/package.json` and `tools/create-app/package.json` from the GitHub trial URL to Bitbucket.
 2. **Registry:**
    - monorepo `common/config/rush/.npmrc` → JFrog npm virtual repo; `.npmrc-publish` → JFrog npm local repo (doc 02);
    - docs and starter `.npmrc` → uncomment the JFrog lines.
-3. **Publish the libraries:** `rush publish --apply --publish --include-all` (Jenkins release stage).
+3. **Publish the libraries:** `rush publish --apply --publish --include-all` (Jenkins release stage). This also publishes `@gic-forge-kit/create-app`; first change `DEFAULT_TEMPLATE` in `tools/create-app/index.mjs` to the Bitbucket starter URL.
 4. **Replace vendor tarballs:** in docs and starter `package.json` change `"file:vendor/…tgz"` to `"^0.1.0"`, delete `vendor/` and `scripts/sync-kit.mjs`, run `npm install` to refresh the lockfile.
 5. **CI:** create Jenkins multibranch jobs; the `Jenkinsfile`s are ready (fill in JFrog URL/repos, VM hosts, credential IDs). Delete `.github/`.
 6. **Docs hosting:** deploy `storybook-static` to the docs VM; serve with the starter’s `server/` + an `ecosystem.config.cjs` (same model as apps).

@@ -380,6 +380,7 @@
     { "packageName": "@gic-forge-kit/styles", "projectFolder": "libraries/styles", "versionPolicyName": "forge-kit" },
     { "packageName": "@gic-forge-kit/js-utils", "projectFolder": "libraries/js-utils", "versionPolicyName": "forge-kit" },
     { "packageName": "@gic-forge-kit/ngx", "projectFolder": "libraries/ngx", "versionPolicyName": "forge-kit", "publishFolder": "dist" },
+    { "packageName": "@gic-forge-kit/create-app", "projectFolder": "tools/create-app", "versionPolicyName": "forge-kit" },
     { "packageName": "gfk-playground", "projectFolder": "apps/playground" }
   ]
 }
