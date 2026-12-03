@@ -14,17 +14,7 @@
 
 ## SonarQube
 - One Sonar project per library (`gic-forge-kit-styles`, `-js-utils`, `-ngx`) **or** one project with modules – recommend **one per library** so quality gates and ownership are clearer.
-- Each package writes `coverage/lcov.info`; `sonar-project.properties` per package:
-  ```properties
-  sonar.projectKey=gic-forge-kit-ngx
-  sonar.sources=src
-  sonar.tests=src
-  sonar.test.inclusions=**/*.spec.ts
-  sonar.exclusions=**/*.stories.ts,**/*.mdx,**/public-api.ts
-  sonar.javascript.lcov.reportPaths=coverage/lcov.info
-  sonar.css.stylelint.reportPaths=reports/stylelint.json
-  sonar.eslint.reportPaths=reports/eslint.json
-  ```
+- Each package has its own `sonar-project.properties` (`libraries/styles`, `libraries/js-utils`, `libraries/ngx`, `tools/create-app`) with sources, tests and the lcov path (`coverage/lcov.info`; ngx: `coverage/ngx/lcov.info`). ngx scans the package root, because entry points are root folders. Confirm the project keys with your SonarQube admins.
 - Quality gate: no new bugs/vulnerabilities, coverage on new code ≥ 85% (ngx) / 90% (js-utils), duplication < 3%.
 - SonarQube scans **our** code; Xray (or the org's dependency scanner) scans **dependencies**. Keeping `styles` and `js-utils` dependency-free keeps IQ findings concentrated in dev tooling.
 
@@ -36,69 +26,9 @@ Jenkins prerequisites: NodeJS 24 tool (or a `node:24` Docker agent), SonarQube S
 
 ### 1. Monorepo `gic-forge-kit/Jenkinsfile`
 
-```groovy
-pipeline {
-  agent { label 'linux-node' }
-  tools { nodejs 'node-24' }
-  options { timestamps(); disableConcurrentBuilds(); buildDiscarder(logRotator(numToKeepStr: '30')) }
-  parameters { booleanParam(name: 'RELEASE', defaultValue: false, description: 'Version, publish and tag a release (main only)') }
-  environment {
-    RUSH = 'node common/scripts/install-run-rush.js'
-    PNPM_STORE = "${env.HOME}/.rush-pnpm-store"          // persists between builds on the agent
-  }
-  stages {
-    stage('Install') {
-      steps {
-        withCredentials([string(credentialsId: 'jfrog-npm-token', variable: 'JFROG_NPM_TOKEN')]) {
-          sh "$RUSH install --max-install-attempts 3"
-        }
-      }
-    }
-    stage('Change files') {
-      when { changeRequest() }
-      steps { sh "git fetch origin ${env.CHANGE_TARGET}:${env.CHANGE_TARGET} && $RUSH change --verify --target-branch ${env.CHANGE_TARGET}" }
-    }
-    stage('Lint')  { steps { sh "$RUSH lint" } }
-    stage('Test')  { steps { sh "$RUSH test" } }
-    stage('Build') { steps { sh "$RUSH build" } }
-    stage('SonarQube') {
-      steps {
-        script {
-          def scanner = tool 'SonarScanner'
-          ['styles', 'js-utils', 'ngx'].each { p ->
-            dir("libraries/${p}") { withSonarQubeEnv('SonarQube') { sh "${scanner}/bin/sonar-scanner" } }
-          }
-        }
-        timeout(time: 10, unit: 'MINUTES') { waitForQualityGate abortPipeline: true }
-      }
-    }
-    stage('Publish next') {
-      when { allOf { branch 'main'; not { expression { params.RELEASE } } } }
-      steps {
-        withCredentials([string(credentialsId: 'jfrog-npm-token', variable: 'JFROG_NPM_TOKEN')]) {
-          sh "$RUSH publish --publish --include-all --prerelease-name next.${env.BUILD_NUMBER} --tag next"
-        }
-      }
-    }
-    stage('Release') {
-      when { allOf { branch 'main'; expression { params.RELEASE } } }
-      steps {
-        input message: 'Publish a new release of @gic-forge-kit/* to JFrog?'
-        withCredentials([string(credentialsId: 'jfrog-npm-token', variable: 'JFROG_NPM_TOKEN')]) {
-          sh "$RUSH version --bump"
-          sh "$RUSH publish --apply --publish --include-all"
-          sh 'git push origin HEAD:main --follow-tags'
-        }
-      }
-    }
-  }
-  post {
-    always { junit allowEmptyResults: true, testResults: '**/reports/junit*.xml'
-             archiveArtifacts allowEmptyArchive: true, artifacts: 'libraries/*/coverage/lcov.info' }
-  }
-}
-```
-(Confirm the exact `rush publish` prerelease flags against the Rush version pinned in `rush.json` during Phase 0.)
+The real file is `Jenkinsfile` in the monorepo root. Stages: Environment (`node --version`) → Install (`install-run-rush.js install`, no global Rush) → Change files (PRs) → Build → Lint → Test → Pack (tarballs archived) → SonarQube (parameter `SONAR`) → Publish next (parameter `PUBLISH_NEXT`, main) → Release (parameter `RELEASE`, main, manual approval).
+
+`SONAR` and `PUBLISH_NEXT` default to off so the first organisation build only installs, builds and tests; switch them on once JFrog publishing and the Sonar projects exist (doc 13). The pnpm store is shared between builds through `RUSH_PNPM_STORE_PATH`.
 
 ### 2. Docs repo `gic-forge-kit-docs/Jenkinsfile`
 Stages: Install (JFrog) → Storybook tests (`test-storybook`, a11y + play functions) → `build-storybook` → Deploy:
@@ -138,13 +68,5 @@ stage('Upload to Artifactory') {
 | App release tarballs (starter-based apps) | **JFrog Artifactory** generic repo |
 | Storybook docs builds | JFrog `gfk-docs-local` → deployed to the docs VM |
 
-## Release flow
-1. Every PR touching a published package runs `rush change` → change file in `common/changes/` (major/minor/patch + description).
-2. Release (manual pipeline): `rush version --bump` consumes change files, bumps the lockstep version, writes `CHANGELOG.md` per package, tags `@gic-forge-kit/ngx_v1.2.0`.
-3. `rush publish` publishes the three packages to the JFrog npm local repo.
-4. Docs site redeploys; starter-template bump PR is opened.
-
-## Versioning policy
-- SemVer, lockstep across the three packages.
-- `ngx` **major** bumps when the supported Angular major changes (Angular releases a major ~every 6 months); we support the current Angular major and the previous one for 6 months via a `1.x` maintenance branch.
-- CSS class names, token names and public TS exports are public API: renames are breaking.
+## Release flow and versioning
+See doc 14 for the rules (SemVer, what is breaking, how `nextBump` is chosen, support window). In short: every PR touching a published package adds a change file; the manual `RELEASE` run bumps the lock-step version (`rush version --bump`), writes the changelogs, tags, publishes all packages to the JFrog npm local repo; then the docs site redeploys and the starter is tagged with the same version.

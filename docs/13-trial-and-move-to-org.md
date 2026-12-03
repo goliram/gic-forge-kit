@@ -29,7 +29,7 @@ cd ../gic-forge-kit-starter && npm run sync-kit && git commit -am "chore: update
    - docs and starter `.npmrc` → uncomment the JFrog lines.
 3. **Publish the libraries:** `rush publish --apply --publish --include-all` (Jenkins release stage). This also publishes `@gic-forge-kit/create-app`; first change `DEFAULT_TEMPLATE` in `tools/create-app/index.mjs` to the Bitbucket starter URL.
 4. **Replace vendor tarballs:** in docs and starter `package.json` change `"file:vendor/…tgz"` to `"^0.1.0"`, delete `vendor/` and `scripts/sync-kit.mjs`, run `npm install` to refresh the lockfile.
-5. **CI:** create Jenkins multibranch jobs; the `Jenkinsfile`s are ready (fill in JFrog URL/repos, VM hosts, credential IDs). Delete `.github/`.
+5. **CI:** create Jenkins multibranch jobs. Monorepo and starter `Jenkinsfile`s exist (fill in tool names, credential IDs, JFrog URL/repos, VM hosts); the docs repo pipeline is described in doc 09 §2 but not written yet. Run the monorepo job first with `SONAR` and `PUBLISH_NEXT` off. Delete `.github/` once Jenkins is green.
 6. **Docs hosting:** deploy `storybook-static` to the docs VM; serve with the starter’s `server/` + an `ecosystem.config.cjs` (same model as apps).
 7. **SonarQube:** create the projects; keys are in `sonar-project.properties` (starter) and doc 09 (libraries).
 8. **Lerna/Nx check:** none used – Rush + pnpm only.

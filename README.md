@@ -70,6 +70,7 @@ Change the brand, colours, font size or layout: edit `libraries/styles/gfk.confi
 | [13 – Trial and move to org](docs/13-trial-and-move-to-org.md) | GitHub trial setup and the exact changes for JFrog / Jenkins / VM |
 | [14 – Versioning, releases and support](docs/14-versioning-and-support.md) | SemVer rules, what is breaking, deprecation, release steps, support policy |
 | [15 – Migrating 0.1 → 1.0](docs/15-migration-0.1-to-1.0.md) | Colour changes, data table markup, checklist for apps |
+| [16 – Status and handoff](docs/16-status-and-handoff.md) | Current state, next steps, open questions, organisation smoke test, lessons learned |
 | [adr/](docs/adr/) | Architecture decision records |
 
 ## Pinned baseline (checked 2026-12-01)

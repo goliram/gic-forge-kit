@@ -1,6 +1,6 @@
 # CLAUDE.md – GIC Forge Kit
 
-Read `README.md` and `docs/00-plan-and-roadmap.md` first. The docs folder is the spec; when code and docs disagree, fix one of them in the same change.
+Read `README.md`, `docs/00-plan-and-roadmap.md` and `docs/16-status-and-handoff.md` (current state, next steps, lessons learned) first. The `gic-forge-kit` skill in `.claude/skills/` has the step-by-step workflows. The docs folder is the spec; when code and docs disagree, fix one of them in the same change.
 
 ## Hard rules
 - Monorepo tool is **Rush + pnpm**. Do NOT add Nx, Lerna (Lerna depends on Nx) or Turborepo.
